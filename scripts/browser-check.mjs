@@ -2,11 +2,51 @@ import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 
-const browser = await chromium.launch({
-  channel: "chrome",
-  headless: true,
-  args: ["--enable-webgl", "--ignore-gpu-blocklist"],
-});
+// HANGAR_BROWSER=auto (default) tries Chrome, then Edge.
+// HANGAR_BROWSER=chrome or HANGAR_BROWSER=edge forces one channel.
+const requestedBrowser = (process.env.HANGAR_BROWSER ?? "auto").toLowerCase();
+const channels =
+  requestedBrowser === "auto"
+    ? ["chrome", "msedge"]
+    : requestedBrowser === "chrome"
+      ? ["chrome"]
+      : requestedBrowser === "edge" || requestedBrowser === "msedge"
+        ? ["msedge"]
+        : null;
+if (!channels)
+  throw new Error(
+    `Unknown HANGAR_BROWSER=${requestedBrowser}; use auto, chrome, or edge.`,
+  );
+
+let browser;
+let browserChannel;
+const launchErrors = [];
+for (let i = 0; i < channels.length; i++) {
+  const channel = channels[i];
+  try {
+    browser = await chromium.launch({
+      channel,
+      headless: true,
+      args: ["--enable-webgl", "--ignore-gpu-blocklist"],
+    });
+    browserChannel = channel;
+    break;
+  } catch (error) {
+    const message = String(error?.message ?? error).split("\n")[0];
+    launchErrors.push(`${channel}: ${message}`);
+    if (i < channels.length - 1)
+      console.warn(
+        `Could not launch ${channel}; falling back to ${channels[i + 1]}. ${message}`,
+      );
+  }
+}
+if (!browser)
+  throw new Error(
+    `Could not launch a browser. Tried ${channels.join(", ")}.\n` +
+      `${launchErrors.join("\n")}\n` +
+      "Set HANGAR_BROWSER=chrome or HANGAR_BROWSER=edge to force one.",
+  );
+console.log(`Browser: ${browserChannel} ${await browser.version()}`);
 const page = await browser.newPage({
   viewport: { width: 1520, height: 1000 },
   deviceScaleFactor: 1,
@@ -768,6 +808,7 @@ try {
     model: "gundam-sentinel.glb",
     defaultSkinningMode: "rigid",
     browser: await browser.version(),
+    browserChannel,
     checks,
     frameTimes: {
       rigid: frameTimeRigid,
