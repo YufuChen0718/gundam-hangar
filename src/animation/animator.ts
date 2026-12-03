@@ -247,8 +247,13 @@ export class Animator {
       footTiltDeg: 0,
     })),
   };
+  private lastTimings = { animMs: 0, fkIkMs: 0, skinMs: 0 };
 
   constructor(private rig: ArmPreviewRig) {}
+
+  getLastFrameTimings() {
+    return { ...this.lastTimings };
+  }
 
   setRig(rig: ArmPreviewRig) {
     this.rig = rig;
@@ -284,6 +289,7 @@ export class Animator {
   }
 
   private apply() {
+    const tFk0 = performance.now();
     for (const j of JOINTS) {
       const rawDeg = jointQuatToAngle(j, this.pose[j]);
       const clampedDeg = clampJointAngle(j, rawDeg);
@@ -326,7 +332,11 @@ export class Animator {
     this.applyFootIk();
     this.applySkirts();
     this.applyIk();
+    const tFk1 = performance.now();
     this.rig.lbs?.updateBoneMatrices();
+    const tSkin1 = performance.now();
+    this.lastTimings.fkIkMs += tFk1 - tFk0;
+    this.lastTimings.skinMs += tSkin1 - tFk1;
   }
 
   /**
@@ -1171,16 +1181,22 @@ export class Animator {
   }
 
   update(dt: number) {
+    this.lastTimings.animMs = 0;
+    this.lastTimings.fkIkMs = 0;
+    this.lastTimings.skinMs = 0;
     // The IK layer must keep solving while no clip is playing (holding / manual
     // pose), otherwise dragging the target would not move the arm.
+    const tAnim0 = performance.now();
     const ikWasActive = this.ikActive() || this.footActive();
     this.advanceIk(dt);
+    this.lastTimings.animMs += performance.now() - tAnim0;
     if (!this.playing) {
       if (ikWasActive) this.apply();
       return;
     }
     if (!Number.isFinite(dt) || dt < 0) throw new Error("Invalid dt");
 
+    const tStep0 = performance.now();
     const nextTime = this.time + dt;
     this.blendElapsed += dt;
 
@@ -1189,6 +1205,7 @@ export class Animator {
         ((nextTime % this.activeClip.duration) + this.activeClip.duration) %
         this.activeClip.duration;
       this.evaluateCurrentTime();
+      this.lastTimings.animMs += performance.now() - tStep0;
       this.apply();
       return;
     }
@@ -1196,6 +1213,7 @@ export class Animator {
     if (nextTime < this.activeClip.duration) {
       this.time = nextTime;
       this.evaluateCurrentTime();
+      this.lastTimings.animMs += performance.now() - tStep0;
       this.apply();
       return;
     }
@@ -1204,9 +1222,11 @@ export class Animator {
     const overflow = Math.max(0, nextTime - this.activeClip.duration);
     this.time = this.activeClip.duration;
     this.evaluateCurrentTime();
+    this.lastTimings.animMs += performance.now() - tStep0;
     this.apply();
 
     if (this.activeClip.next) {
+      const tNext0 = performance.now();
       // Automatically transition to next action (e.g. swing -> idle)
       this.snapshotCurrentPose();
       this.action = this.activeClip.next;
@@ -1223,6 +1243,7 @@ export class Animator {
         this.status = "playing";
       }
       this.evaluateCurrentTime();
+      this.lastTimings.animMs += performance.now() - tNext0;
       this.apply();
     } else {
       this.playing = false;

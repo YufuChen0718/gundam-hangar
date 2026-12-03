@@ -297,6 +297,9 @@ h1 {
   right: 24px;
   bottom: 155px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 48px);
   align-items: center;
   gap: 3px;
   padding: 5px;
@@ -455,8 +458,8 @@ h1 {
 .tabs {
   display: flex;
   border-bottom: 1px solid #35404b;
-  padding: 0 25px;
-  gap: 26px;
+  padding: 0 22px;
+  gap: 20px;
 }
 .tabs button {
   padding: 0 1px 14px;
@@ -824,6 +827,116 @@ footer span {
   footer {
     padding: 0 20px;
     font-size: 7px;
+  }
+}
+.eval-metrics {
+  margin: 10px 0 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.eval-metrics div {
+  padding: 8px 10px;
+  border: 1px solid #2c3540;
+  background: #171d24;
+  border-radius: 3px;
+}
+.eval-metrics dt {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.eval-metrics dd {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.eval-joint-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.eval-joint-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid #2c3540;
+  background: #171d24;
+  border-radius: 3px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.eval-btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.eval-btn-row .reset-pose-btn {
+  margin: 0;
+}
+.eval-attach-list {
+  margin: 10px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.eval-attach-list div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid #2c3540;
+  background: #171d24;
+  border-radius: 3px;
+  font-size: 11px;
+}
+.eval-attach-list dt {
+  color: var(--muted);
+  font-weight: 600;
+}
+.eval-attach-list dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (pointer: coarse) {
+  button,
+  .tabs button,
+  .camera-tools button,
+  .presets button,
+  .model-switch button,
+  .reset-pose-btn,
+  .loadout-toggle-btn,
+  .play-button,
+  .text-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .toggle-row,
+  .eval-joint-chip,
+  .loadout-card {
+    min-height: 44px;
+  }
+  input[type="checkbox"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  input[type="range"] {
+    min-height: 36px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

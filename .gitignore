@@ -28,3 +28,4 @@ docs/results/video-raw/
 # Office lock files
 .~*
 ~$*
+docs/results/t11-perf-samples.csv

@@ -52,6 +52,14 @@ export interface HangarState {
   footLimited: boolean;
   /** Worst |ankle − planted position| in meters. */
   footError: number;
+  /** Pinch-friendly foot step/lift slider offsets [dz, dy] in meters for [right, left]. */
+  footOffsets: [[number, number], [number, number]];
+  /** Pinch-friendly symmetric knee-pole yaw offset (deg, -15..+15). */
+  footKneeSpreadDeg: number;
+  /** Toggle directional shadows (T11 performance comparison). */
+  shadows: boolean;
+  /** Whether the T11 joint-angle CSV recorder is currently capturing frames. */
+  evalRecording: boolean;
 }
 
 export function createStore() {
@@ -89,6 +97,13 @@ export function createStore() {
     footReachable: true,
     footLimited: false,
     footError: 0,
+    footOffsets: [
+      [0, 0],
+      [0, 0],
+    ],
+    footKneeSpreadDeg: 0,
+    shadows: true,
+    evalRecording: false,
   };
   const listeners = new Set<(s: HangarState) => void>();
   return {
