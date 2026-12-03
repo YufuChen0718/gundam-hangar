@@ -5,6 +5,20 @@ These notes feed directly into the milestone and final reports.
 
 ---
 
+## 2026-12-03 · T11 follow-up: CPU stage breakdown, GPU timer, and uncapped benchmark
+- **Problem:** initial headed Chrome runs on Apple M4 Pro hit the 120 Hz ProMotion vsync cap (`8.30 ms / 120.5 FPS` on all 6 configs), hiding config-level scaling.
+- **Changes (`src/animation/animator.ts`, `src/debug/diagnostics.ts`, `src/app/commands.ts`, `src/main.ts`, `src/ui/desktopPanel.ts`, `scripts/eval-t11.mjs`, `scripts/plot_t11.py`):**
+  - Added passive `performance.now()` stage timings inside the single `setAnimationLoop`: `(a)` anim sample + state, `(b)` FK + IK solve, `(c)` LBS/rigid matrix upload + equipment sockets, and `(d)` `renderer.render()` CPU submit. Displayed live CPU work and GPU time in the `Eval` tab and exported all stages to `docs/results/t11-perf.csv`.
+  - Enabled non-blocking hardware GPU frame timing via `EXT_disjoint_timer_query_webgl2` (confirmed active on Chrome Metal; `1,100–6,998` valid samples per 10 s run).
+  - Added an uncapped headed Chrome pass (`--disable-gpu-vsync --disable-frame-rate-limit`) alongside the capped pass; confirmed cap lifted (`833–1,250 FPS`, `0.80–1.20 ms` median).
+- **Key findings (`docs/results/t11-evaluation.md`):**
+  - **Rigid (`123` draw calls) vs. Smooth LBS (`49` draw calls):** `2.5×` fewer draw calls in Smooth LBS cuts CPU `renderer.render()` submit by `25%` (`0.475 -> 0.355 ms`) and lowers uncapped frame time (`1.10 -> 0.98 ms` med, `2.60 -> 2.40 ms` p95), while hardware GPU time stays virtually unchanged (`1.307` vs `1.294 ms`).
+  - **Shadows OFF (`123 -> 63` calls, `101k -> 51.5k` tris):** cuts hardware GPU time by `21.5%` (`1.307 -> 1.026 ms`) and lifts uncapped throughput to `~1,181 FPS`.
+  - **IK overhead:** Arm + Leg IK adds `< 0.11 ms` total CPU (`< 0.09 ms` GPU).
+  - **Reproducibility:** run-to-run diffs across all 6 configs are `<= 3.95%` capped CPU mean, `<= 1.17%` uncapped CPU mean, `<= 1.01%` uncapped frame mean (`0.00%` uncapped p95), and `<= 1.58%` capped hardware GPU median.
+- **Checks:** `npm test` **38/38 pass**, `npm run build` passes cleanly, `node scripts/browser-check.mjs` **12/12 pass** with zero console/HTTP errors.
+- **Known issues:** without `COOP`/`COEP` headers, Chrome quantizes `performance.now()` to `0.1 ms` steps (so sub-ms medians step in `0.1 ms` increments while multi-thousand-frame means and nanosecond GPU medians stay tightly reproducible).
+
 ## 2026-11-29 · T15 Quaternion spline (squad) interpolation (M4)
 - **Problem:** piecewise slerp has no shared tangent at keyframes. With the current easeInOut baseline the joint comes to a full stop at every key (`0.00 °/s` on `rightShoulder` in `idle`); with linear easing the same issue appears as a velocity jump.
 - **Method (`src/animation/samplePose.ts`):** added Shoemake's squad (`slerp(slerp(q0,q1,u), slerp(s0,s1,u), 2u(1-u))`), quaternion `log`/`exp`, and short-arc sign alignment (`q` vs `-q`). Controls use non-uniform Catmull-Rom time tangents and separate incoming/outgoing control quaternions, so `dq/dt` is continuous in seconds even for the uneven `aim` / `swing` key spacing. Slerp sampling and its easing are unchanged.

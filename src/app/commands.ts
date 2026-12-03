@@ -644,17 +644,32 @@ export function createCommands(
   };
 
   let accumulator = 0;
+  let lastCpuPreRender = { animMs: 0, fkIkMs: 0, skinEquipMs: 0 };
   function update(dt: number) {
+    let animMs = 0;
+    let fkIkMs = 0;
+    let skinEquipMs = 0;
     if (store.get().mode !== "original") {
       animator.update(dt);
+      const t = animator.getLastFrameTimings();
+      animMs = t.animMs;
+      fkIkMs = t.fkIkMs;
+      skinEquipMs = t.skinMs;
+
+      const tSkin0 = performance.now();
       rig.lbs?.updateBoneMatrices();
+      skinEquipMs += performance.now() - tSkin0;
+
       accumulator += dt;
       if (accumulator > 0.05) {
         sync();
         accumulator = 0;
       }
     }
+    const tGizmo0 = performance.now();
     updateIkGizmo();
+    skinEquipMs += performance.now() - tGizmo0;
+    lastCpuPreRender = { animMs, fkIkMs, skinEquipMs };
   }
 
   function partMinPlatformY(partName: string): number {
@@ -774,8 +789,21 @@ export function createCommands(
     };
   }
 
-  function onFrameRendered(nowMs: number) {
-    perfTracker.recordFrame(nowMs, world.renderer);
+  function beginGpuFrame() {
+    perfTracker.beginGpuFrame(world.renderer);
+  }
+
+  function endGpuFrame() {
+    perfTracker.endGpuFrame();
+  }
+
+  function onFrameRendered(nowMs: number, renderMs: number) {
+    perfTracker.recordFrame(nowMs, world.renderer, {
+      animMs: lastCpuPreRender.animMs,
+      fkIkMs: lastCpuPreRender.fkIkMs,
+      skinEquipMs: lastCpuPreRender.skinEquipMs,
+      renderMs,
+    });
     if (jointRecorder.isRecording() && store.get().mode !== "original") {
       jointRecorder.captureFrame(
         nowMs,
@@ -810,6 +838,8 @@ export function createCommands(
     resetPerfWindow: () => perfTracker.reset(),
     getPerfStats: () => perfTracker.getStats(),
     getPerfSamples: () => perfTracker.getSamples(),
+    startPerfCapture: () => perfTracker.startCapture(),
+    stopPerfCapture: () => perfTracker.stopCapture(),
     startRecording: (joints?: JointName[]) => {
       jointRecorder.start(joints, performance.now());
       store.set({ evalRecording: true });
@@ -845,6 +875,8 @@ export function createCommands(
     update,
     diagnostics,
     ikGizmo,
+    beginGpuFrame,
+    endGpuFrame,
     onFrameRendered,
     resetFrameTimer,
     evalSnapshot,

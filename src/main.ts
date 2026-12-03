@@ -35,8 +35,12 @@ async function start() {
     last = time;
     world.controls.update();
     app.update(dt);
+    const renderStart = performance.now();
+    app.beginGpuFrame();
     world.renderer.render(world.scene, world.camera);
-    app.onFrameRendered(performance.now());
+    app.endGpuFrame();
+    const renderMs = performance.now() - renderStart;
+    app.onFrameRendered(performance.now(), renderMs);
     statsTime += dt;
     if (statsTime > 0.5) {
       statsTime = 0;
@@ -63,6 +67,20 @@ async function start() {
         p.samples < 5 ? "—" : `${p.p95Ms.toFixed(2)} ms`,
       );
       setText("eval-fps", p.samples < 5 ? "—" : `${p.fps.toFixed(1)} FPS`);
+      setText(
+        "eval-cpu-ms",
+        p.samples < 5
+          ? "—"
+          : `${p.cpuTotal.medianMs.toFixed(2)} / ${p.cpuTotal.p95Ms.toFixed(2)} ms`,
+      );
+      setText(
+        "eval-gpu-ms",
+        !p.gpuTimerAvailable
+          ? "N/A"
+          : p.gpuSamples < 5
+            ? "Sampling…"
+            : `${p.gpu.medianMs.toFixed(2)} / ${p.gpu.p95Ms.toFixed(2)} ms`,
+      );
       setText("eval-samples", `${p.samples} / ${p.windowSize}`);
       setText("eval-draw-calls", String(p.drawCalls));
       setText("eval-triangles", p.triangles.toLocaleString());

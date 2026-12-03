@@ -154,6 +154,8 @@ export function createLayout(root: HTMLElement) {
      <div><dt>p95</dt><dd id="eval-p95-ms">—</dd></div>
      <div><dt>FPS</dt><dd id="eval-fps">—</dd></div>
      <div><dt>Samples</dt><dd id="eval-samples">0 / 300</dd></div>
+     <div><dt>CPU work (med/p95)</dt><dd id="eval-cpu-ms">—</dd></div>
+     <div><dt>GPU time (med/p95)</dt><dd id="eval-gpu-ms">—</dd></div>
      <div><dt>Draw calls</dt><dd id="eval-draw-calls">—</dd></div>
      <div><dt>Triangles</dt><dd id="eval-triangles">—</dd></div>
    </dl>

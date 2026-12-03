@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T06:31:27.515Z",
+  "generatedAt": "2026-12-03T07:08:02.195Z",
   "machine": {
     "platform": "darwin 25.6.0 (arm64)",
     "cpu": "Apple M4 Pro",
@@ -17,42 +17,156 @@
     "captureMs": 10000,
     "runsPerConfig": 2,
     "camera": "orbit (fixed)",
-    "animation": "idle (looping)"
+    "animation": "idle (looping)",
+    "uncappedFlags": [
+      "--disable-gpu-vsync",
+      "--disable-frame-rate-limit"
+    ]
   },
-  "configs": [
+  "uncappedCapLifted": true,
+  "maxUncappedFps": 1250,
+  "gpuTimerAvailable": true,
+  "gpuSamplesCollected": 6998,
+  "cappedConfigs": [
     {
       "id": "sentinel_rigid",
       "label": "Sentinel · Rigid (default)",
       "run1": {
         "run": 1,
-        "samples": 1099,
-        "meanMs": 9.10036396719956,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 10.400000095367432,
-        "minMs": 1.3999998569488525,
-        "maxMs": 62,
+        "samples": 1114,
+        "frame": {
+          "samples": 1114,
+          "meanMs": 8.973429084466218,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.400000095367432,
+          "minMs": 1.0999999046325684,
+          "maxMs": 55.59999990463257
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1114,
+          "meanMs": 0.903141827942867,
+          "medianMs": 0.8000001907348633,
+          "p95Ms": 1.3999998569488525,
+          "minMs": 0.39999985694885254,
+          "maxMs": 2.8999998569488525
+        },
+        "stages": {
+          "anim": {
+            "samples": 1114,
+            "meanMs": 0.010682225655396494,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1114,
+            "meanMs": 0.26256732859346127,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.40000009536743164,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1
+          },
+          "skinEquip": {
+            "samples": 1114,
+            "meanMs": 0.15879712241770336,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.7000000476837158
+          },
+          "render": {
+            "samples": 1114,
+            "meanMs": 0.4710951512763059,
+            "medianMs": 0.40000009536743164,
+            "p95Ms": 0.7000000476837158,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.7000000476837158
+          }
+        },
+        "gpu": {
+          "samples": 1115,
+          "meanMs": 1.2300515174887898,
+          "medianMs": 1.298,
+          "p95Ms": 1.564083,
+          "minMs": 0.464624,
+          "maxMs": 4.404874
+        },
         "drawCalls": 123,
-        "triangles": 101166,
-        "trackerMedianMs": 8.299999952316284,
-        "trackerP95Ms": 10.5
+        "triangles": 101166
       },
       "run2": {
         "run": 2,
-        "samples": 1107,
-        "meanMs": 9.037488708220415,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.5,
-        "minMs": 0.8999998569488525,
-        "maxMs": 64.19999980926514,
+        "samples": 1105,
+        "frame": {
+          "samples": 1105,
+          "meanMs": 9.041628959276018,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.5,
+          "minMs": 1.1000001430511475,
+          "maxMs": 56.80000019073486
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1105,
+          "meanMs": 0.917647056018605,
+          "medianMs": 0.8999998569488525,
+          "p95Ms": 1.3000001907348633,
+          "minMs": 0.39999985694885254,
+          "maxMs": 3
+        },
+        "stages": {
+          "anim": {
+            "samples": 1105,
+            "meanMs": 0.010045248782472913,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1105,
+            "meanMs": 0.27131221930905164,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.40000009536743164,
+            "minMs": 0.09999990463256836,
+            "maxMs": 0.7999999523162842
+          },
+          "skinEquip": {
+            "samples": 1105,
+            "meanMs": 0.1569230726941139,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "render": {
+            "samples": 1105,
+            "meanMs": 0.4793665152329665,
+            "medianMs": 0.40000009536743164,
+            "p95Ms": 0.7000000476837158,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.9000000953674316
+          }
+        },
+        "gpu": {
+          "samples": 1106,
+          "meanMs": 1.291079632911393,
+          "medianMs": 1.315437,
+          "p95Ms": 1.596666,
+          "minMs": 0.449375,
+          "maxMs": 3.704833
+        },
         "drawCalls": 123,
-        "triangles": 101166,
-        "trackerMedianMs": 8.299999952316284,
-        "trackerP95Ms": 9.700000047683716
+        "triangles": 101166
       },
-      "medianDiffPct": 0,
-      "p95DiffPct": 9.05,
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 1.06,
+      "cpuMedianDiffPct": 11.76,
+      "cpuMeanDiffPct": 1.59,
+      "cpuP95DiffPct": 7.41,
+      "gpuMedianDiffPct": 1.33,
       "drawCalls": 123,
       "triangles": 101166
     },
@@ -61,34 +175,140 @@
       "label": "Sentinel · Smooth LBS",
       "run1": {
         "run": 1,
-        "samples": 1098,
-        "meanMs": 9.107559198455949,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.700000047683716,
-        "minMs": 1.0999999046325684,
-        "maxMs": 65.30000019073486,
+        "samples": 1102,
+        "frame": {
+          "samples": 1102,
+          "meanMs": 9.066515426454007,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.700000047683716,
+          "minMs": 0.7999999523162842,
+          "maxMs": 56.80000019073486
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1102,
+          "meanMs": 0.825771328974549,
+          "medianMs": 0.7999997138977051,
+          "p95Ms": 1.7000000476837158,
+          "minMs": 0.2999997138977051,
+          "maxMs": 2.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 1102,
+            "meanMs": 0.009437386656413277,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "fkIk": {
+            "samples": 1102,
+            "meanMs": 0.2961887469525346,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.5,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.1000001430511475
+          },
+          "skinEquip": {
+            "samples": 1102,
+            "meanMs": 0.17522686103294635,
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.3000001907348633,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "render": {
+            "samples": 1102,
+            "meanMs": 0.3449183343326548,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.8999998569488525,
+            "minMs": 0,
+            "maxMs": 1.3000001907348633
+          }
+        },
+        "gpu": {
+          "samples": 1103,
+          "meanMs": 1.2942454705349034,
+          "medianMs": 1.293124,
+          "p95Ms": 1.645791,
+          "minMs": 0.447083,
+          "maxMs": 4.084875
+        },
         "drawCalls": 49,
-        "triangles": 89022,
-        "trackerMedianMs": 8.299999952316284,
-        "trackerP95Ms": 9.699999809265137
+        "triangles": 89022
       },
       "run2": {
         "run": 2,
-        "samples": 1097,
-        "meanMs": 9.121330902374323,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.700000047683716,
-        "minMs": 1.1000001430511475,
-        "maxMs": 66.70000004768372,
+        "samples": 1105,
+        "frame": {
+          "samples": 1105,
+          "meanMs": 9.045972850851344,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.700000047683716,
+          "minMs": 1.4000000953674316,
+          "maxMs": 57.09999990463257
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1105,
+          "meanMs": 0.8585520276117109,
+          "medianMs": 0.7999999523162842,
+          "p95Ms": 1.8999998569488525,
+          "minMs": 0.2999999523162842,
+          "maxMs": 6.199999809265137
+        },
+        "stages": {
+          "anim": {
+            "samples": 1105,
+            "meanMs": 0.011493210339438321,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "fkIk": {
+            "samples": 1105,
+            "meanMs": 0.3036199058342843,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.5999999046325684,
+            "minMs": 0,
+            "maxMs": 1.0999999046325684
+          },
+          "skinEquip": {
+            "samples": 1105,
+            "meanMs": 0.17855204090273757,
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.3000001907348633,
+            "minMs": 0,
+            "maxMs": 0.7000000476837158
+          },
+          "render": {
+            "samples": 1105,
+            "meanMs": 0.3648868705352507,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.9000000953674316,
+            "minMs": 0,
+            "maxMs": 5.3999998569488525
+          }
+        },
+        "gpu": {
+          "samples": 1106,
+          "meanMs": 1.2994962558770344,
+          "medianMs": 1.293833,
+          "p95Ms": 1.652833,
+          "minMs": 0.446874,
+          "maxMs": 4.607208
+        },
         "drawCalls": 49,
-        "triangles": 89022,
-        "trackerMedianMs": 8.300000071525574,
-        "trackerP95Ms": 9.599999904632568
+        "triangles": 89022
       },
-      "medianDiffPct": 0,
-      "p95DiffPct": 0,
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 0,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 3.89,
+      "cpuP95DiffPct": 11.11,
+      "gpuMedianDiffPct": 0.05,
       "drawCalls": 49,
       "triangles": 89022
     },
@@ -97,34 +317,140 @@
       "label": "Sentinel · Rigid + Arm IK",
       "run1": {
         "run": 1,
-        "samples": 1124,
-        "meanMs": 8.898932384426484,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.5,
-        "minMs": 0.7000000476837158,
-        "maxMs": 65.69999980926514,
+        "samples": 1099,
+        "frame": {
+          "samples": 1099,
+          "meanMs": 9.087534121972414,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.5,
+          "minMs": 1.0999999046325684,
+          "maxMs": 56.90000009536743
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1099,
+          "meanMs": 0.9711555963868548,
+          "medianMs": 0.9000000953674316,
+          "p95Ms": 1.4000000953674316,
+          "minMs": 0.39999985694885254,
+          "maxMs": 3
+        },
+        "stages": {
+          "anim": {
+            "samples": 1099,
+            "meanMs": 0.00764331305645291,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1099,
+            "meanMs": 0.2970882627072391,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.5,
+            "minMs": 0,
+            "maxMs": 0.7999999523162842
+          },
+          "skinEquip": {
+            "samples": 1099,
+            "meanMs": 0.16724294787433822,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "render": {
+            "samples": 1099,
+            "meanMs": 0.4991810727488246,
+            "medianMs": 0.5,
+            "p95Ms": 0.7999999523162842,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.9000000953674316
+          }
+        },
+        "gpu": {
+          "samples": 1100,
+          "meanMs": 1.2940914918181816,
+          "medianMs": 1.3441874999999999,
+          "p95Ms": 1.661833,
+          "minMs": 0.472583,
+          "maxMs": 3.194333
+        },
         "drawCalls": 126,
-        "triangles": 101694,
-        "trackerMedianMs": 8.299999952316284,
-        "trackerP95Ms": 9.400000095367432
+        "triangles": 101694
       },
       "run2": {
         "run": 2,
-        "samples": 1127,
-        "meanMs": 8.87338065656816,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 10,
-        "minMs": 0.8000001907348633,
-        "maxMs": 60.19999980926514,
+        "samples": 1103,
+        "frame": {
+          "samples": 1103,
+          "meanMs": 9.058748866683876,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.400000095367432,
+          "minMs": 1.0999999046325684,
+          "maxMs": 56.299999952316284
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1103,
+          "meanMs": 0.978875790524245,
+          "medianMs": 1,
+          "p95Ms": 1.3999998569488525,
+          "minMs": 0.39999985694885254,
+          "maxMs": 3.1000001430511475
+        },
+        "stages": {
+          "anim": {
+            "samples": 1103,
+            "meanMs": 0.009066181623816814,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "fkIk": {
+            "samples": 1103,
+            "meanMs": 0.29818676345908196,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.40000009536743164,
+            "minMs": 0,
+            "maxMs": 0.9000000953674316
+          },
+          "skinEquip": {
+            "samples": 1103,
+            "meanMs": 0.17071622453380042,
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "render": {
+            "samples": 1103,
+            "meanMs": 0.5009066209075458,
+            "medianMs": 0.5,
+            "p95Ms": 0.7000000476837158,
+            "minMs": 0.09999990463256836,
+            "maxMs": 2.0999999046325684
+          }
+        },
+        "gpu": {
+          "samples": 1104,
+          "meanMs": 1.369897344202898,
+          "medianMs": 1.365625,
+          "p95Ms": 1.677416,
+          "minMs": 0.468916,
+          "maxMs": 3.605999
+        },
         "drawCalls": 126,
-        "triangles": 101694,
-        "trackerMedianMs": 8.299999952316284,
-        "trackerP95Ms": 9.799999952316284
+        "triangles": 101694
       },
-      "medianDiffPct": 0,
-      "p95DiffPct": 5.13,
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 1.06,
+      "cpuMedianDiffPct": 10.53,
+      "cpuMeanDiffPct": 0.79,
+      "cpuP95DiffPct": 0,
+      "gpuMedianDiffPct": 1.58,
       "drawCalls": 126,
       "triangles": 101694
     },
@@ -133,34 +459,140 @@
       "label": "Sentinel · Rigid + Arm & Leg IK",
       "run1": {
         "run": 1,
-        "samples": 1107,
-        "meanMs": 9.034507678453192,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.599999904632568,
-        "minMs": 0.7999999523162842,
-        "maxMs": 64,
+        "samples": 1099,
+        "frame": {
+          "samples": 1099,
+          "meanMs": 9.091355778066758,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.200000047683716,
+          "minMs": 2.1000001430511475,
+          "maxMs": 55.299999952316284
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1099,
+          "meanMs": 1.0353958125110103,
+          "medianMs": 1,
+          "p95Ms": 1.3999998569488525,
+          "minMs": 0.5,
+          "maxMs": 3.200000047683716
+        },
+        "stages": {
+          "anim": {
+            "samples": 1099,
+            "meanMs": 0.009645130549700722,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1099,
+            "meanMs": 0.3578707887651272,
+            "medianMs": 0.39999985694885254,
+            "p95Ms": 0.5,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1
+          },
+          "skinEquip": {
+            "samples": 1099,
+            "meanMs": 0.160873524593808,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "render": {
+            "samples": 1099,
+            "meanMs": 0.5070063686023744,
+            "medianMs": 0.5,
+            "p95Ms": 0.7000000476837158,
+            "minMs": 0.10000014305114746,
+            "maxMs": 1.9000000953674316
+          }
+        },
+        "gpu": {
+          "samples": 1100,
+          "meanMs": 1.4217949645454555,
+          "medianMs": 1.400687,
+          "p95Ms": 1.934375,
+          "minMs": 0.516125,
+          "maxMs": 3.80025
+        },
         "drawCalls": 132,
-        "triangles": 102286,
-        "trackerMedianMs": 8.300000190734863,
-        "trackerP95Ms": 9.200000047683716
+        "triangles": 102286
       },
       "run2": {
         "run": 2,
-        "samples": 1113,
-        "meanMs": 9.016531895862864,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.799999952316284,
-        "minMs": 0.6000001430511475,
-        "maxMs": 65.39999985694885,
+        "samples": 1103,
+        "frame": {
+          "samples": 1103,
+          "meanMs": 9.058476881233,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.400000095367432,
+          "minMs": 1.0999999046325684,
+          "maxMs": 55.60000014305115
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1103,
+          "meanMs": 0.9996373480488145,
+          "medianMs": 1,
+          "p95Ms": 1.3000001907348633,
+          "minMs": 0.39999985694885254,
+          "maxMs": 3
+        },
+        "stages": {
+          "anim": {
+            "samples": 1103,
+            "meanMs": 0.008612873763899747,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1103,
+            "meanMs": 0.3419764266701471,
+            "medianMs": 0.3000001907348633,
+            "p95Ms": 0.5,
+            "minMs": 0.09999990463256836,
+            "maxMs": 0.9000000953674316
+          },
+          "skinEquip": {
+            "samples": 1103,
+            "meanMs": 0.1553037166595459,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.5999999046325684
+          },
+          "render": {
+            "samples": 1103,
+            "meanMs": 0.4937443309552218,
+            "medianMs": 0.5,
+            "p95Ms": 0.7000000476837158,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.6000001430511475
+          }
+        },
+        "gpu": {
+          "samples": 1104,
+          "meanMs": 1.3431438043478234,
+          "medianMs": 1.383333,
+          "p95Ms": 1.857249,
+          "minMs": 0.459041,
+          "maxMs": 4.495874
+        },
         "drawCalls": 132,
-        "triangles": 102286,
-        "trackerMedianMs": 8.299999952316284,
-        "trackerP95Ms": 9.600000143051147
+        "triangles": 102286
       },
-      "medianDiffPct": 0,
-      "p95DiffPct": 2.06,
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 2.15,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 3.51,
+      "cpuP95DiffPct": 7.41,
+      "gpuMedianDiffPct": 1.25,
       "drawCalls": 132,
       "triangles": 102286
     },
@@ -169,34 +601,140 @@
       "label": "Sentinel · Rigid (Shadows OFF)",
       "run1": {
         "run": 1,
-        "samples": 1121,
-        "meanMs": 8.924799286394009,
-        "medianMs": 8.300000190734863,
-        "p95Ms": 9.599999904632568,
-        "minMs": 0.7000000476837158,
-        "maxMs": 67,
-        "fps": 120.48192494215621,
+        "samples": 1106,
+        "frame": {
+          "samples": 1106,
+          "meanMs": 9.033092224145237,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.400000095367432,
+          "minMs": 0.40000009536743164,
+          "maxMs": 55.90000009536743
+        },
+        "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1106,
+          "meanMs": 0.8425858934792213,
+          "medianMs": 0.7999999523162842,
+          "p95Ms": 1.2000000476837158,
+          "minMs": 0.2999999523162842,
+          "maxMs": 2.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 1106,
+            "meanMs": 0.008499096789368669,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1106,
+            "meanMs": 0.29936708809023094,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.5,
+            "minMs": 0,
+            "maxMs": 0.7999999523162842
+          },
+          "skinEquip": {
+            "samples": 1106,
+            "meanMs": 0.16591319598082394,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "render": {
+            "samples": 1106,
+            "meanMs": 0.3688065126187978,
+            "medianMs": 0.3000001907348633,
+            "p95Ms": 0.5999999046325684,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.5
+          }
+        },
+        "gpu": {
+          "samples": 1107,
+          "meanMs": 1.027705134598013,
+          "medianMs": 1.026875,
+          "p95Ms": 1.418249,
+          "minMs": 0.35375,
+          "maxMs": 4.4705
+        },
         "drawCalls": 63,
-        "triangles": 51543,
-        "trackerMedianMs": 8.300000190734863,
-        "trackerP95Ms": 9.600000143051147
+        "triangles": 51543
       },
       "run2": {
         "run": 2,
-        "samples": 1101,
-        "meanMs": 9.086103542191022,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.700000047683716,
-        "minMs": 1,
-        "maxMs": 66.79999995231628,
+        "samples": 1103,
+        "frame": {
+          "samples": 1103,
+          "meanMs": 9.057842248370187,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.600000143051147,
+          "minMs": 1.5,
+          "maxMs": 56.200000047683716
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1103,
+          "meanMs": 0.8493200381668935,
+          "medianMs": 0.7999999523162842,
+          "p95Ms": 1.6999998092651367,
+          "minMs": 0.2999999523162842,
+          "maxMs": 2.6000001430511475
+        },
+        "stages": {
+          "anim": {
+            "samples": 1103,
+            "meanMs": 0.010063463627805736,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1103,
+            "meanMs": 0.289029920738822,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.5,
+            "minMs": 0.09999990463256836,
+            "maxMs": 0.7999999523162842
+          },
+          "skinEquip": {
+            "samples": 1103,
+            "meanMs": 0.16935629684711087,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "render": {
+            "samples": 1103,
+            "meanMs": 0.38087035695315485,
+            "medianMs": 0.3000001907348633,
+            "p95Ms": 0.7999999523162842,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.5999999046325684
+          }
+        },
+        "gpu": {
+          "samples": 1104,
+          "meanMs": 1.0168535326086954,
+          "medianMs": 1.0245415,
+          "p95Ms": 1.406374,
+          "minMs": 0.348374,
+          "maxMs": 3.036875
+        },
         "drawCalls": 63,
-        "triangles": 51543,
-        "trackerMedianMs": 8.300000190734863,
-        "trackerP95Ms": 9.800000190734863
+        "triangles": 51543
       },
-      "medianDiffPct": 0,
-      "p95DiffPct": 1.04,
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 2.11,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 0.8,
+      "cpuP95DiffPct": 34.48,
+      "gpuMedianDiffPct": 0.23,
       "drawCalls": 63,
       "triangles": 51543
     },
@@ -205,48 +743,1008 @@
       "label": "Legacy (9.9k tris) · Smooth LBS",
       "run1": {
         "run": 1,
-        "samples": 1184,
-        "meanMs": 8.448226351391625,
-        "medianMs": 8.299999952316284,
-        "p95Ms": 9.399999856948853,
-        "minMs": 0.39999985694885254,
-        "maxMs": 33,
+        "samples": 1181,
+        "frame": {
+          "samples": 1181,
+          "meanMs": 8.456646909358438,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.299999952316284,
+          "minMs": 0.7999999523162842,
+          "maxMs": 25.700000047683716
+        },
         "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1181,
+          "meanMs": 0.6001693487772994,
+          "medianMs": 0.5999999046325684,
+          "p95Ms": 1,
+          "minMs": 0.19999980926513672,
+          "maxMs": 2.3999998569488525
+        },
+        "stages": {
+          "anim": {
+            "samples": 1181,
+            "meanMs": 0.010499576306968902,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "fkIk": {
+            "samples": 1181,
+            "meanMs": 0.14496190319820343,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.40000009536743164
+          },
+          "skinEquip": {
+            "samples": 1181,
+            "meanMs": 0.07087213906264729,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.3000001907348633
+          },
+          "render": {
+            "samples": 1181,
+            "meanMs": 0.3738357302094798,
+            "medianMs": 0.3000001907348633,
+            "p95Ms": 0.6000001430511475,
+            "minMs": 0.09999990463256836,
+            "maxMs": 2.0999999046325684
+          }
+        },
+        "gpu": {
+          "samples": 1182,
+          "meanMs": 0.8650100414551619,
+          "medianMs": 0.7878115,
+          "p95Ms": 1.356875,
+          "minMs": 0.309875,
+          "maxMs": 2.918374
+        },
         "drawCalls": 37,
-        "triangles": 21808,
-        "trackerMedianMs": 8.300000190734863,
-        "trackerP95Ms": 9.200000047683716
+        "triangles": 21808
       },
       "run2": {
         "run": 2,
-        "samples": 1188,
-        "meanMs": 8.421801346721072,
-        "medianMs": 8.300000190734863,
-        "p95Ms": 9.399999856948853,
-        "minMs": 0.7000000476837158,
-        "maxMs": 34.5,
-        "fps": 120.48192494215621,
+        "samples": 1182,
+        "frame": {
+          "samples": 1182,
+          "meanMs": 8.456260575255767,
+          "medianMs": 8.299999952316284,
+          "p95Ms": 9.399999856948853,
+          "minMs": 0.6000001430511475,
+          "maxMs": 25.59999990463257
+        },
+        "fps": 120.48192840301519,
+        "cpuTotal": {
+          "samples": 1182,
+          "meanMs": 0.576903550354559,
+          "medianMs": 0.5,
+          "p95Ms": 0.9000000953674316,
+          "minMs": 0.20000004768371582,
+          "maxMs": 1.7999999523162842
+        },
+        "stages": {
+          "anim": {
+            "samples": 1182,
+            "meanMs": 0.009813875312934268,
+            "medianMs": 0,
+            "p95Ms": 0.09999990463256836,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 1182,
+            "meanMs": 0.14467004874434367,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.6999998092651367
+          },
+          "skinEquip": {
+            "samples": 1182,
+            "meanMs": 0.06945854778418888,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.2999999523162842
+          },
+          "render": {
+            "samples": 1182,
+            "meanMs": 0.3529610785130922,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 0.6000001430511475,
+            "minMs": 0.09999990463256836,
+            "maxMs": 1.2999999523162842
+          }
+        },
+        "gpu": {
+          "samples": 1183,
+          "meanMs": 0.8648341327134405,
+          "medianMs": 0.782749,
+          "p95Ms": 1.400375,
+          "minMs": 0.317541,
+          "maxMs": 4.441499
+        },
         "drawCalls": 37,
-        "triangles": 21808,
-        "trackerMedianMs": 8.300000190734863,
-        "trackerP95Ms": 9.200000047683716
+        "triangles": 21808
       },
-      "medianDiffPct": 0,
-      "p95DiffPct": 0,
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 1.07,
+      "cpuMedianDiffPct": 18.18,
+      "cpuMeanDiffPct": 3.95,
+      "cpuP95DiffPct": 10.53,
+      "gpuMedianDiffPct": 0.64,
+      "drawCalls": 37,
+      "triangles": 21808
+    }
+  ],
+  "uncappedConfigs": [
+    {
+      "id": "sentinel_rigid",
+      "label": "Sentinel · Rigid (default)",
+      "run1": {
+        "run": 1,
+        "samples": 6728,
+        "frame": {
+          "samples": 6728,
+          "meanMs": 1.4864149821499157,
+          "medianMs": 1,
+          "p95Ms": 2.5999999046325684,
+          "minMs": 0.2999999523162842,
+          "maxMs": 37
+        },
+        "fps": 1000,
+        "cpuTotal": {
+          "samples": 6728,
+          "meanMs": 1.289997028574507,
+          "medianMs": 0.7000000476837158,
+          "p95Ms": 2.5,
+          "minMs": 0.2999997138977051,
+          "maxMs": 3.8999998569488525
+        },
+        "stages": {
+          "anim": {
+            "samples": 6728,
+            "meanMs": 0.002972651428048024,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "fkIk": {
+            "samples": 6728,
+            "meanMs": 0.1352853751281779,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.40000009536743164
+          },
+          "skinEquip": {
+            "samples": 6728,
+            "meanMs": 0.08217895530633779,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.3000001907348633
+          },
+          "render": {
+            "samples": 6728,
+            "meanMs": 1.0695600467119433,
+            "medianMs": 0.5,
+            "p95Ms": 2.299999952316284,
+            "minMs": 0,
+            "maxMs": 3.700000047683716
+          }
+        },
+        "gpu": {
+          "samples": 6728,
+          "meanMs": 0.8194942904280595,
+          "medianMs": 0.760791,
+          "p95Ms": 1.487416,
+          "minMs": 0.367624,
+          "maxMs": 3.059249
+        },
+        "drawCalls": 123,
+        "triangles": 101166
+      },
+      "run2": {
+        "run": 2,
+        "samples": 6707,
+        "frame": {
+          "samples": 6707,
+          "meanMs": 1.490979573579842,
+          "medianMs": 1.1999998092651367,
+          "p95Ms": 2.5999999046325684,
+          "minMs": 0.2999999523162842,
+          "maxMs": 36.700000047683716
+        },
+        "fps": 833.3334657881205,
+        "cpuTotal": {
+          "samples": 6707,
+          "meanMs": 1.3052184277112604,
+          "medianMs": 0.7000000476837158,
+          "p95Ms": 2.5,
+          "minMs": 0.19999980926513672,
+          "maxMs": 3.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 6707,
+            "meanMs": 0.0024750263978529567,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 6707,
+            "meanMs": 0.13134038990436517,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.3000001907348633
+          },
+          "skinEquip": {
+            "samples": 6707,
+            "meanMs": 0.0803637996558125,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "render": {
+            "samples": 6707,
+            "meanMs": 1.0910392117532297,
+            "medianMs": 0.5,
+            "p95Ms": 2.299999952316284,
+            "minMs": 0,
+            "maxMs": 3.299999952316284
+          }
+        },
+        "gpu": {
+          "samples": 6708,
+          "meanMs": 0.9536413510733445,
+          "medianMs": 0.8390415,
+          "p95Ms": 1.722583,
+          "minMs": 0.381458,
+          "maxMs": 3.159999
+        },
+        "drawCalls": 123,
+        "triangles": 101166
+      },
+      "frameMedianDiffPct": 18.18,
+      "frameP95DiffPct": 0,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 1.17,
+      "cpuP95DiffPct": 0,
+      "gpuMedianDiffPct": 9.78,
+      "drawCalls": 123,
+      "triangles": 101166
+    },
+    {
+      "id": "sentinel_lbs",
+      "label": "Sentinel · Smooth LBS",
+      "run1": {
+        "run": 1,
+        "samples": 7244,
+        "frame": {
+          "samples": 7244,
+          "meanMs": 1.380466593029353,
+          "medianMs": 1,
+          "p95Ms": 2.4000000953674316,
+          "minMs": 0.19999980926513672,
+          "maxMs": 35.89999985694885
+        },
+        "fps": 1000,
+        "cpuTotal": {
+          "samples": 7244,
+          "meanMs": 1.2038928765673982,
+          "medianMs": 0.5,
+          "p95Ms": 2.4000000953674316,
+          "minMs": 0.10000014305114746,
+          "maxMs": 3.299999952316284
+        },
+        "stages": {
+          "anim": {
+            "samples": 7244,
+            "meanMs": 0.0020706790840342715,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 7244,
+            "meanMs": 0.13014909106680597,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.40000009536743164
+          },
+          "skinEquip": {
+            "samples": 7244,
+            "meanMs": 0.07821645241689446,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.2999999523162842
+          },
+          "render": {
+            "samples": 7244,
+            "meanMs": 0.9934566539996635,
+            "medianMs": 0.30000007152557373,
+            "p95Ms": 2.200000047683716,
+            "minMs": 0,
+            "maxMs": 2.8999998569488525
+          }
+        },
+        "gpu": {
+          "samples": 6851,
+          "meanMs": 0.9694171253831563,
+          "medianMs": 0.865666,
+          "p95Ms": 1.689499,
+          "minMs": 0.43575,
+          "maxMs": 3.97725
+        },
+        "drawCalls": 49,
+        "triangles": 89022
+      },
+      "run2": {
+        "run": 2,
+        "samples": 7318,
+        "frame": {
+          "samples": 7318,
+          "meanMs": 1.3665619021590598,
+          "medianMs": 0.9500000476837158,
+          "p95Ms": 2.4000000953674316,
+          "minMs": 0.19999980926513672,
+          "maxMs": 35.5
+        },
+        "fps": 1052.6315261122288,
+        "cpuTotal": {
+          "samples": 7318,
+          "meanMs": 1.191773708448543,
+          "medianMs": 0.5,
+          "p95Ms": 2.3999998569488525,
+          "minMs": 0.09999990463256836,
+          "maxMs": 3.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 7318,
+            "meanMs": 0.0019267559963746551,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 7318,
+            "meanMs": 0.1301038532056389,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "skinEquip": {
+            "samples": 7318,
+            "meanMs": 0.0796119153548473,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "render": {
+            "samples": 7318,
+            "meanMs": 0.9801311838916821,
+            "medianMs": 0.2999999523162842,
+            "p95Ms": 2.200000047683716,
+            "minMs": 0,
+            "maxMs": 3.299999952316284
+          }
+        },
+        "gpu": {
+          "samples": 6921,
+          "meanMs": 0.9167823094928459,
+          "medianMs": 0.827125,
+          "p95Ms": 1.574541,
+          "minMs": 0.380916,
+          "maxMs": 3.607458
+        },
+        "drawCalls": 49,
+        "triangles": 89022
+      },
+      "frameMedianDiffPct": 5.13,
+      "frameP95DiffPct": 0,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 1.01,
+      "cpuP95DiffPct": 0,
+      "gpuMedianDiffPct": 4.55,
+      "drawCalls": 49,
+      "triangles": 89022
+    },
+    {
+      "id": "sentinel_ik_arm",
+      "label": "Sentinel · Rigid + Arm IK",
+      "run1": {
+        "run": 1,
+        "samples": 6674,
+        "frame": {
+          "samples": 6674,
+          "meanMs": 1.4983068624584484,
+          "medianMs": 1.2000000476837158,
+          "p95Ms": 2.5999999046325684,
+          "minMs": 0.2999999523162842,
+          "maxMs": 36
+        },
+        "fps": 833.3333002196431,
+        "cpuTotal": {
+          "samples": 6674,
+          "meanMs": 1.3120317647726478,
+          "medianMs": 0.7000000476837158,
+          "p95Ms": 2.5,
+          "minMs": 0.20000004768371582,
+          "maxMs": 3.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 6674,
+            "meanMs": 0.0020377584513983473,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 6674,
+            "meanMs": 0.13623014838173247,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.3000001907348633
+          },
+          "skinEquip": {
+            "samples": 6674,
+            "meanMs": 0.08185495943018588,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.2999999523162842
+          },
+          "render": {
+            "samples": 6674,
+            "meanMs": 1.091908898509331,
+            "medianMs": 0.5,
+            "p95Ms": 2.299999952316284,
+            "minMs": 0,
+            "maxMs": 3.299999952316284
+          }
+        },
+        "gpu": {
+          "samples": 6675,
+          "meanMs": 0.9580003128089885,
+          "medianMs": 0.85425,
+          "p95Ms": 1.672916,
+          "minMs": 0.458375,
+          "maxMs": 3.2315
+        },
+        "drawCalls": 126,
+        "triangles": 101694
+      },
+      "run2": {
+        "run": 2,
+        "samples": 6685,
+        "frame": {
+          "samples": 6685,
+          "meanMs": 1.495871353755714,
+          "medianMs": 1.1000001430511475,
+          "p95Ms": 2.5999999046325684,
+          "minMs": 0.2999999523162842,
+          "maxMs": 35.89999985694885
+        },
+        "fps": 909.0907908668356,
+        "cpuTotal": {
+          "samples": 6685,
+          "meanMs": 1.3074495138654803,
+          "medianMs": 0.7000000476837158,
+          "p95Ms": 2.5,
+          "minMs": 0.19999980926513672,
+          "maxMs": 3.0999999046325684
+        },
+        "stages": {
+          "anim": {
+            "samples": 6685,
+            "meanMs": 0.0022139116285804857,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 6685,
+            "meanMs": 0.1357965599893186,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.40000009536743164
+          },
+          "skinEquip": {
+            "samples": 6685,
+            "meanMs": 0.08318623718969306,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.2999999523162842
+          },
+          "render": {
+            "samples": 6685,
+            "meanMs": 1.086252805057888,
+            "medianMs": 0.5,
+            "p95Ms": 2.299999952316284,
+            "minMs": 0,
+            "maxMs": 2.799999952316284
+          }
+        },
+        "gpu": {
+          "samples": 6686,
+          "meanMs": 0.8471209994017379,
+          "medianMs": 0.778791,
+          "p95Ms": 1.498874,
+          "minMs": 0.399125,
+          "maxMs": 3.743999
+        },
+        "drawCalls": 126,
+        "triangles": 101694
+      },
+      "frameMedianDiffPct": 8.7,
+      "frameP95DiffPct": 0,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 0.35,
+      "cpuP95DiffPct": 0,
+      "gpuMedianDiffPct": 9.24,
+      "drawCalls": 126,
+      "triangles": 101694
+    },
+    {
+      "id": "sentinel_ik_arm_leg",
+      "label": "Sentinel · Rigid + Arm & Leg IK",
+      "run1": {
+        "run": 1,
+        "samples": 6734,
+        "frame": {
+          "samples": 6734,
+          "meanMs": 1.484956934964016,
+          "medianMs": 1.0999999046325684,
+          "p95Ms": 2.5999999046325684,
+          "minMs": 0.2999999523162842,
+          "maxMs": 35.90000009536743
+        },
+        "fps": 909.0909879069751,
+        "cpuTotal": {
+          "samples": 6734,
+          "meanMs": 1.3004454995320465,
+          "medianMs": 0.7000000476837158,
+          "p95Ms": 2.5,
+          "minMs": 0.2999997138977051,
+          "maxMs": 3.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 6734,
+            "meanMs": 0.0023463024100316963,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 6734,
+            "meanMs": 0.16364716439067273,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.40000009536743164
+          },
+          "skinEquip": {
+            "samples": 6734,
+            "meanMs": 0.08454113396757039,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.20000028610229492
+          },
+          "render": {
+            "samples": 6734,
+            "meanMs": 1.0499108987637715,
+            "medianMs": 0.40000009536743164,
+            "p95Ms": 2.299999952316284,
+            "minMs": 0,
+            "maxMs": 3.4000000953674316
+          }
+        },
+        "gpu": {
+          "samples": 6735,
+          "meanMs": 0.7847873744617648,
+          "medianMs": 0.695625,
+          "p95Ms": 1.410499,
+          "minMs": 0.381666,
+          "maxMs": 3.250083
+        },
+        "drawCalls": 132,
+        "triangles": 102286
+      },
+      "run2": {
+        "run": 2,
+        "samples": 6672,
+        "frame": {
+          "samples": 6672,
+          "meanMs": 1.498800959232614,
+          "medianMs": 1.0999999046325684,
+          "p95Ms": 2.5999999046325684,
+          "minMs": 0.2999999523162842,
+          "maxMs": 36.5
+        },
+        "fps": 909.0909879069751,
+        "cpuTotal": {
+          "samples": 6672,
+          "meanMs": 1.3107164262724724,
+          "medianMs": 0.7000000476837158,
+          "p95Ms": 2.5,
+          "minMs": 0.2999997138977051,
+          "maxMs": 3.3999998569488525
+        },
+        "stages": {
+          "anim": {
+            "samples": 6672,
+            "meanMs": 0.002473021439797015,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 6672,
+            "meanMs": 0.16555755394254085,
+            "medianMs": 0.19999980926513672,
+            "p95Ms": 0.2999999523162842,
+            "minMs": 0,
+            "maxMs": 0.3000001907348633
+          },
+          "skinEquip": {
+            "samples": 6672,
+            "meanMs": 0.082898680469115,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.2999999523162842
+          },
+          "render": {
+            "samples": 6672,
+            "meanMs": 1.0597871704210196,
+            "medianMs": 0.40000009536743164,
+            "p95Ms": 2.299999952316284,
+            "minMs": 0.09999990463256836,
+            "maxMs": 3.0999999046325684
+          }
+        },
+        "gpu": {
+          "samples": 6672,
+          "meanMs": 0.806280893585131,
+          "medianMs": 0.7284364999999999,
+          "p95Ms": 1.451916,
+          "minMs": 0.394291,
+          "maxMs": 2.94125
+        },
+        "drawCalls": 132,
+        "triangles": 102286
+      },
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 0,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 0.79,
+      "cpuP95DiffPct": 0,
+      "gpuMedianDiffPct": 4.61,
+      "drawCalls": 132,
+      "triangles": 102286
+    },
+    {
+      "id": "sentinel_shadows_off",
+      "label": "Sentinel · Rigid (Shadows OFF)",
+      "run1": {
+        "run": 1,
+        "samples": 7397,
+        "frame": {
+          "samples": 7397,
+          "meanMs": 1.3521697985669867,
+          "medianMs": 0.7999999523162842,
+          "p95Ms": 2.4000000953674316,
+          "minMs": 0.19999980926513672,
+          "maxMs": 36.700000047683716
+        },
+        "fps": 1250.0000745058105,
+        "cpuTotal": {
+          "samples": 7397,
+          "meanMs": 1.1807895080614883,
+          "medianMs": 0.5,
+          "p95Ms": 2.3999998569488525,
+          "minMs": 0.09999990463256836,
+          "maxMs": 4.6000001430511475
+        },
+        "stages": {
+          "anim": {
+            "samples": 7397,
+            "meanMs": 0.0023523050014015723,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 7397,
+            "meanMs": 0.1306881184866094,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.5
+          },
+          "skinEquip": {
+            "samples": 7397,
+            "meanMs": 0.08031634441884737,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.3000001907348633
+          },
+          "render": {
+            "samples": 7397,
+            "meanMs": 0.9674327401546299,
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 2.1999998092651367,
+            "minMs": 0,
+            "maxMs": 4.400000095367432
+          }
+        },
+        "gpu": {
+          "samples": 6998,
+          "meanMs": 0.7794784172620752,
+          "medianMs": 0.657437,
+          "p95Ms": 1.403125,
+          "minMs": 0.297666,
+          "maxMs": 3.915333
+        },
+        "drawCalls": 63,
+        "triangles": 51543
+      },
+      "run2": {
+        "run": 2,
+        "samples": 7330,
+        "frame": {
+          "samples": 7330,
+          "meanMs": 1.3644201910024125,
+          "medianMs": 0.8999998569488525,
+          "p95Ms": 2.4000000953674316,
+          "minMs": 0.19999980926513672,
+          "maxMs": 36
+        },
+        "fps": 1111.1112877174942,
+        "cpuTotal": {
+          "samples": 7330,
+          "meanMs": 1.1929195079764434,
+          "medianMs": 0.5,
+          "p95Ms": 2.4000000953674316,
+          "minMs": 0.09999990463256836,
+          "maxMs": 3.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 7330,
+            "meanMs": 0.0024965895149262184,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 7330,
+            "meanMs": 0.13072305587596816,
+            "medianMs": 0.10000014305114746,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.5999999046325684
+          },
+          "skinEquip": {
+            "samples": 7330,
+            "meanMs": 0.07911323414655531,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.20000004768371582,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "render": {
+            "samples": 7330,
+            "meanMs": 0.9805866284389938,
+            "medianMs": 0.20000004768371582,
+            "p95Ms": 2.200000047683716,
+            "minMs": 0,
+            "maxMs": 3.299999952316284
+          }
+        },
+        "gpu": {
+          "samples": 6934,
+          "meanMs": 0.8441186809922119,
+          "medianMs": 0.774562,
+          "p95Ms": 1.435208,
+          "minMs": 0.308749,
+          "maxMs": 3.906625
+        },
+        "drawCalls": 63,
+        "triangles": 51543
+      },
+      "frameMedianDiffPct": 11.76,
+      "frameP95DiffPct": 0,
+      "cpuMedianDiffPct": 0,
+      "cpuMeanDiffPct": 1.02,
+      "cpuP95DiffPct": 0,
+      "gpuMedianDiffPct": 16.36,
+      "drawCalls": 63,
+      "triangles": 51543
+    },
+    {
+      "id": "legacy_lbs",
+      "label": "Legacy (9.9k tris) · Smooth LBS",
+      "run1": {
+        "run": 1,
+        "samples": 7721,
+        "frame": {
+          "samples": 7721,
+          "meanMs": 1.2950783577195073,
+          "medianMs": 0.9000000953674316,
+          "p95Ms": 2.5,
+          "minMs": 0.09999990463256836,
+          "maxMs": 14.5
+        },
+        "fps": 1111.1109933735536,
+        "cpuTotal": {
+          "samples": 7721,
+          "meanMs": 1.1805595124482706,
+          "medianMs": 0.40000009536743164,
+          "p95Ms": 2.5,
+          "minMs": 0,
+          "maxMs": 3.6000001430511475
+        },
+        "stages": {
+          "anim": {
+            "samples": 7721,
+            "meanMs": 0.0020722705548082265,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 7721,
+            "meanMs": 0.057945861175353316,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.10000014305114746,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "skinEquip": {
+            "samples": 7721,
+            "meanMs": 0.026201268734516312,
+            "medianMs": 0,
+            "p95Ms": 0.10000014305114746,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "render": {
+            "samples": 7721,
+            "meanMs": 1.094340111983593,
+            "medianMs": 0.3000001907348633,
+            "p95Ms": 2.4000000953674316,
+            "minMs": 0,
+            "maxMs": 3.5
+          }
+        },
+        "gpu": {
+          "samples": 5647,
+          "meanMs": 0.8087531411368856,
+          "medianMs": 0.779666,
+          "p95Ms": 1.531541,
+          "minMs": 0.300666,
+          "maxMs": 3.997041
+        },
+        "drawCalls": 37,
+        "triangles": 21808
+      },
+      "run2": {
+        "run": 2,
+        "samples": 7723,
+        "frame": {
+          "samples": 7723,
+          "meanMs": 1.2950537356011502,
+          "medianMs": 0.9000000953674316,
+          "p95Ms": 2.5,
+          "minMs": 0.09999990463256836,
+          "maxMs": 12.5
+        },
+        "fps": 1111.1109933735536,
+        "cpuTotal": {
+          "samples": 7723,
+          "meanMs": 1.1819629669189453,
+          "medianMs": 0.5,
+          "p95Ms": 2.5,
+          "minMs": 0,
+          "maxMs": 3.5
+        },
+        "stages": {
+          "anim": {
+            "samples": 7723,
+            "meanMs": 0.002149423447109698,
+            "medianMs": 0,
+            "p95Ms": 0,
+            "minMs": 0,
+            "maxMs": 0.10000014305114746
+          },
+          "fkIk": {
+            "samples": 7723,
+            "meanMs": 0.05758125063021782,
+            "medianMs": 0.09999990463256836,
+            "p95Ms": 0.10000014305114746,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "skinEquip": {
+            "samples": 7723,
+            "meanMs": 0.026246277266920623,
+            "medianMs": 0,
+            "p95Ms": 0.10000014305114746,
+            "minMs": 0,
+            "maxMs": 0.20000004768371582
+          },
+          "render": {
+            "samples": 7723,
+            "meanMs": 1.0959860155746972,
+            "medianMs": 0.39999985694885254,
+            "p95Ms": 2.3999998569488525,
+            "minMs": 0,
+            "maxMs": 3.4000000953674316
+          }
+        },
+        "gpu": {
+          "samples": 5649,
+          "meanMs": 0.847999755885996,
+          "medianMs": 0.797583,
+          "p95Ms": 1.577249,
+          "minMs": 0.307125,
+          "maxMs": 3.010749
+        },
+        "drawCalls": 37,
+        "triangles": 21808
+      },
+      "frameMedianDiffPct": 0,
+      "frameP95DiffPct": 0,
+      "cpuMedianDiffPct": 22.22,
+      "cpuMeanDiffPct": 0.12,
+      "cpuP95DiffPct": 0,
+      "gpuMedianDiffPct": 2.27,
       "drawCalls": 37,
       "triangles": 21808
     }
   ],
   "transition": {
     "cut": {
-      "samples": 218,
-      "tSwitchSec": 0.601,
-      "peakRightShoulderAngularVelDegPerSec": 244.38
+      "samples": 221,
+      "tSwitchSec": 0.6,
+      "peakRightShoulderAngularVelDegPerSec": 238.53
     },
     "blend": {
-      "samples": 223,
-      "tSwitchSec": 0.6009,
-      "peakRightShoulderAngularVelDegPerSec": 32.92
+      "samples": 221,
+      "tSwitchSec": 0.6006,
+      "peakRightShoulderAngularVelDegPerSec": 30.59
     }
   },
   "attachment": {
@@ -256,9 +1754,9 @@
   },
   "evalDomSample": {
     "median": "8.30 ms",
+    "cpu": "0.90 / 1.30 ms",
+    "gpu": "1.37 / 1.81 ms",
     "drawCalls": "123",
-    "attachRifle": "On · 4.48e-16 m · 0.0000°"
-  },
-  "errors": [],
-  "failedRequests": []
+    "attachRifle": "On · 2.29e-16 m · 0.0000°"
+  }
 }
