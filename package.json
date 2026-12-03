@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "eval:spline": "node --import tsx scripts/evaluate-spline.ts"
   },
   "dependencies": {
     "three": "0.187.0"

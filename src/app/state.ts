@@ -7,6 +7,7 @@ import type {
 import type {
   ActionName,
   AnimatorStatus,
+  Interpolation,
   TransitionMode,
 } from "../animation/clips";
 import { zeroJointAngles } from "../mecha/rigConfig";
@@ -19,6 +20,7 @@ export interface HangarState {
   action: ActionName;
   status: AnimatorStatus;
   transitionMode: TransitionMode;
+  interpolation: Interpolation;
   angles: JointAngles;
   rightHandItem: RightHandItem;
   saberBlade: boolean;
@@ -44,6 +46,7 @@ export function createStore() {
     action: "idle",
     status: "holding",
     transitionMode: "blend",
+    interpolation: "slerp",
     angles: zeroJointAngles(),
     rightHandItem: "rifle",
     saberBlade: true,

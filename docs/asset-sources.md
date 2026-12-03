@@ -25,7 +25,7 @@ Record **every** external asset, library, tutorial, or code snippet here when it
 
 | What | Source | Where used |
 |---|---|---|
-| | | |
+| Squad quaternion spline (formula only, implemented ourselves) | K. Shoemake, "Animating Rotation with Quaternion Curves", SIGGRAPH 1985 | `src/animation/samplePose.ts` (M4, T15) |
 
 
 ## 2026-11-13 asset and implementation record

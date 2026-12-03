@@ -1,0 +1,40 @@
+{
+  "generatedBy": "scripts/evaluate-spline.ts",
+  "clip": "idle",
+  "joint": "rightShoulder",
+  "sampleRateHz": 480,
+  "durationS": 3.2,
+  "keyframeTimesS": [
+    0,
+    0.8,
+    1.6,
+    2.4,
+    3.2
+  ],
+  "internalKeysS": [
+    0.8,
+    1.6,
+    2.4
+  ],
+  "slerp": {
+    "meanSpeedDegPerS": 3.7499999173288647,
+    "maxSpeedDegPerS": 7.499932210686548,
+    "maxAngularAccelerationDegPerS2": 37.30922491113116,
+    "speedAtInternalKeysDegPerS": [
+      0.008538,
+      0,
+      0
+    ]
+  },
+  "spline": {
+    "meanSpeedDegPerS": 3.769020688970601,
+    "maxSpeedDegPerS": 7.1874405936638315,
+    "maxAngularAccelerationDegPerS2": 32.636646734199275,
+    "speedAtInternalKeysDegPerS": [
+      0.625298,
+      0.625007,
+      0.624948
+    ]
+  },
+  "note": "slerp uses the existing per-segment easeInOut; the spline uses squad control quaternions and no per-segment easing."
+}
