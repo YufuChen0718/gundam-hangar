@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T07:18:46.445Z",
+  "generatedAt": "2026-12-03T03:00:21.553Z",
   "url": "http://127.0.0.1:5174/",
   "chain": {
     "upperLength": 0.2601922430508271,
@@ -38,6 +38,20 @@
     "maxM": 5.661048867003676e-16,
     "fractionUnder1mm": 1
   },
+  "unreachableFarDirectionErrorDeg": {
+    "count": 200,
+    "meanDeg": 15.507866248275299,
+    "medianDeg": 12.509963581656901,
+    "p95Deg": 51.574957575254665,
+    "maxDeg": 69.1100311504577
+  },
+  "unreachableFarDirectionErrorDegWithinShoulderLimits": {
+    "count": 50,
+    "meanDeg": 1.9197340665876718e-7,
+    "medianDeg": 0,
+    "p95Deg": 8.537736462515939e-7,
+    "maxDeg": 0.0000012074182697257333
+  },
   "tooCloseBendErrorRad": {
     "count": 200,
     "limitedCount": 153,
@@ -46,6 +60,42 @@
     "p95M": 0,
     "maxM": 0,
     "fractionUnder1mm": 1
+  },
+  "integration": {
+    "interpResults": {
+      "slerp": {
+        "interpolation": "slerp",
+        "ikErrorM": 2.2887833992611187e-16,
+        "ikReachable": true,
+        "finiteAngles": true
+      },
+      "spline": {
+        "interpolation": "spline",
+        "ikErrorM": 7.850462293418876e-17,
+        "ikReachable": true,
+        "finiteAngles": true
+      }
+    },
+    "skinResults": {
+      "rigid": {
+        "skinningMode": "rigid",
+        "ikErrorM": 2.220446049250313e-16,
+        "ikReachable": true,
+        "finiteAngles": true
+      },
+      "lbs": {
+        "skinningMode": "lbs",
+        "ikErrorM": 2.220446049250313e-16,
+        "ikReachable": true,
+        "finiteAngles": true
+      },
+      "three": {
+        "skinningMode": "three",
+        "ikErrorM": 2.220446049250313e-16,
+        "ikReachable": true,
+        "finiteAngles": true
+      }
+    }
   },
   "sweep": {
     "fromDistance": 0.2970122604296317,

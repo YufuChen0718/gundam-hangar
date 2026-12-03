@@ -7,11 +7,36 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 
 const base = process.env.HANGAR_URL ?? "http://127.0.0.1:5174/";
-const browser = await chromium.launch({
-  channel: "chrome",
-  headless: true,
-  args: ["--enable-webgl", "--ignore-gpu-blocklist"],
-});
+const requestedBrowser = (process.env.HANGAR_BROWSER ?? "auto").toLowerCase();
+const channels =
+  requestedBrowser === "auto"
+    ? ["chrome", "msedge"]
+    : requestedBrowser === "chrome"
+      ? ["chrome"]
+      : requestedBrowser === "edge" || requestedBrowser === "msedge"
+        ? ["msedge"]
+        : null;
+if (!channels)
+  throw new Error(
+    `Unknown HANGAR_BROWSER=${requestedBrowser}; use auto, chrome, or edge.`,
+  );
+let browser;
+const launchErrors = [];
+for (let i = 0; i < channels.length; i++) {
+  const channel = channels[i];
+  try {
+    browser = await chromium.launch({
+      channel,
+      headless: true,
+      args: ["--enable-webgl", "--ignore-gpu-blocklist"],
+    });
+    break;
+  } catch (error) {
+    launchErrors.push(`${channel}: ${String(error?.message ?? error).split("\n")[0]}`);
+  }
+}
+if (!browser)
+  throw new Error(`Could not launch browser (${launchErrors.join("; ")})`);
 const page = await browser.newPage({
   viewport: { width: 1520, height: 1000 },
   deviceScaleFactor: 1,
@@ -60,13 +85,24 @@ try {
   await fs.writeFile(
     "docs/results/t16-ik-unreachable.csv",
     csv(
-      ["i", "tx", "ty", "tz", "distance_m", "ik_bend_deg", "error_to_closest_reachable_mm", "limited"],
+      [
+        "i",
+        "tx",
+        "ty",
+        "tz",
+        "distance_m",
+        "ik_bend_deg",
+        "error_to_closest_reachable_mm",
+        "direction_error_deg",
+        "limited",
+      ],
       report.unreachableFar.rows.map((r) => [
         r.i,
         ...r.target.map((v) => v.toFixed(6)),
         r.distance.toFixed(6),
         r.bendDeg.toFixed(4),
         mm(r.errorM),
+        (r.directionErrorDeg ?? 0).toFixed(6),
         r.limited ? 1 : 0,
       ]),
     ),
@@ -86,9 +122,11 @@ try {
     ),
   );
 
-  // Screenshots: IK on with the target in front of the chest.
+  // Screenshots: reachable target, unreachable (clamped) target, and IK off (same camera),
+  // plus reach-forward and reach-up views.
   const shots = await page.evaluate(() => {
     const h = window.__hangar;
+    h.commands.camera("orbit");
     h.commands.setTransitionMode("cut");
     h.commands.setIkEnabled(true);
     const d = h.diagnostics();
@@ -96,8 +134,10 @@ try {
     return { shoulder: s };
   });
   for (const [name, offset] of [
+    ["reach", [0.05, -0.05, 0.38]],
     ["reach-forward", [0.05, -0.05, 0.38]],
     ["reach-up", [-0.05, 0.3, 0.2]],
+    ["unreachable", [0.08, -0.1, 0.92]],
   ]) {
     await page.evaluate(
       ({ shoulder, offset }) => {
@@ -111,10 +151,99 @@ try {
     );
     await page.waitForTimeout(250);
     await page.screenshot({ path: `docs/results/t16-ik-${name}.png` });
+    if (name === "reach") {
+      const uiReach = await page.evaluate(() => ({
+        status: document.getElementById("ik-status")?.textContent ?? "",
+        resetLabel: document.getElementById("ik-reset")?.textContent ?? "",
+        errorM: window.__hangar.diagnostics().ik.error,
+        reachable: window.__hangar.diagnostics().ik.reachable,
+      }));
+      assert.equal(uiReach.reachable, true, "t16-ik-reach target should be reachable");
+      assert.ok(uiReach.errorM < 1e-4, `t16-ik-reach error ${uiReach.errorM} m`);
+      assert.match(uiReach.status, /IK error: \d+\.\d{2} mm/, `unexpected status: ${uiReach.status}`);
+      assert.equal(uiReach.resetLabel.trim(), "Reset target");
+    }
+    if (name === "unreachable") {
+      const uiUnreach = await page.evaluate(() => ({
+        status: document.getElementById("ik-status")?.textContent ?? "",
+        reachable: window.__hangar.diagnostics().ik.reachable,
+      }));
+      assert.equal(uiUnreach.reachable, false, "t16-ik-unreachable target should be out of reach");
+      assert.match(uiUnreach.status, /Out of reach.*IK error: \d+\.\d{2} mm/);
+    }
   }
   await page.evaluate(() => {
     window.__hangar.commands.setIkEnabled(false);
   });
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: "docs/results/t16-ik-off.png" });
+  const offStatus = await page.evaluate(
+    () => document.getElementById("ik-status")?.textContent ?? "",
+  );
+  assert.equal(offStatus, "Off");
+
+  // Integration check: IK + slerp/spline and IK across Rigid / Smooth LBS / Three.js
+  const integration = await page.evaluate(async () => {
+    const h = window.__hangar;
+    const c = h.commands;
+    c.setTransitionMode("cut");
+    c.setIkEnabled(true);
+    const s = h.diagnostics().jointWorldPositions.rightShoulder;
+    c.setIkTargetWorld(s[0] + 0.05, s[1] - 0.05, s[2] + 0.36);
+
+    const interpResults = {};
+    for (const mode of ["slerp", "spline"]) {
+      c.setInterpolation(mode);
+      c.playAction("idle");
+      await new Promise((r) => setTimeout(r, 150));
+      const d = h.diagnostics();
+      interpResults[mode] = {
+        interpolation: d.interpolation,
+        ikErrorM: d.ik.error,
+        ikReachable: d.ik.reachable,
+        finiteAngles: Object.values(d.angles).every(Number.isFinite),
+      };
+    }
+    c.reset();
+
+    const skinResults = {};
+    c.setIkEnabled(true);
+    const s2 = h.diagnostics().jointWorldPositions.rightShoulder;
+    c.setIkTargetWorld(s2[0] + 0.05, s2[1] - 0.05, s2[2] + 0.36);
+    for (const skin of ["rigid", "lbs", "three"]) {
+      c.setSkinningMode(skin);
+      await new Promise((r) => requestAnimationFrame(r));
+      const d = h.diagnostics();
+      skinResults[skin] = {
+        skinningMode: d.skinningMode,
+        ikErrorM: d.ik.error,
+        ikReachable: d.ik.reachable,
+        finiteAngles: Object.values(d.angles).every(Number.isFinite),
+      };
+    }
+    c.setSkinningMode("rigid");
+    c.setInterpolation("slerp");
+    c.resetIkTarget();
+    c.setIkEnabled(false);
+    c.reset();
+    return { interpResults, skinResults };
+  });
+  for (const mode of ["slerp", "spline"]) {
+    assert.equal(integration.interpResults[mode].interpolation, mode);
+    assert.equal(integration.interpResults[mode].finiteAngles, true);
+    assert.ok(
+      integration.interpResults[mode].ikErrorM < 1e-4,
+      `IK+${mode} error ${integration.interpResults[mode].ikErrorM}`,
+    );
+  }
+  for (const skin of ["rigid", "lbs", "three"]) {
+    assert.equal(integration.skinResults[skin].skinningMode, skin);
+    assert.equal(integration.skinResults[skin].finiteAngles, true);
+    assert.ok(
+      integration.skinResults[skin].ikErrorM < 1e-4,
+      `IK+${skin} error ${integration.skinResults[skin].ikErrorM}`,
+    );
+  }
 
   // Foot planting: FK crouch vs leg IK at the same pelvis drop.
   const foot = await page.evaluate(() =>
@@ -163,7 +292,11 @@ try {
     unreachableFar: report.unreachableFar.summary,
     unreachableFarWithinShoulderLimits:
       report.unreachableFar.summaryWithinShoulderLimits,
+    unreachableFarDirectionErrorDeg: report.unreachableFar.directionErrorDeg,
+    unreachableFarDirectionErrorDegWithinShoulderLimits:
+      report.unreachableFar.directionErrorDegWithinShoulderLimits,
     tooCloseBendErrorRad: report.tooClose.summary,
+    integration,
     sweep: {
       fromDistance: report.sweep.fromDistance,
       toDistance: report.sweep.toDistance,

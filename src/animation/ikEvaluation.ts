@@ -38,6 +38,8 @@ export interface IkEvalRow {
   bendDeg: number;
   /** Reachable: |hand − target|. Unreachable: |hand − closest reachable point on the ray|. */
   errorM: number;
+  /** For unreachable-far rows: angle between (shoulder→hand) and (shoulder→target) in degrees. */
+  directionErrorDeg?: number;
   limited: boolean;
 }
 
@@ -76,6 +78,21 @@ function summarize(values: number[], limited: number): ErrorSummary {
     maxM: sorted.length ? sorted[sorted.length - 1] : 0,
     fractionUnder1mm:
       values.filter((v) => v < 1e-3).length / Math.max(1, values.length),
+  };
+}
+
+function summarizeDeg(values: number[]) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (q: number) =>
+    sorted.length
+      ? sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))]
+      : 0;
+  return {
+    count: values.length,
+    meanDeg: values.reduce((a, b) => a + b, 0) / Math.max(1, values.length),
+    medianDeg: at(0.5),
+    p95Deg: at(0.95),
+    maxDeg: sorted.length ? sorted[sorted.length - 1] : 0,
   };
 }
 
@@ -185,12 +202,23 @@ export function runIkEvaluation(
     animator.setIkTarget(T.x, T.y, T.z);
     const s = animator.ikStatus();
     if (s.limited) farLimited++;
+    const shoulderDisplay = rig.displayRoot.worldToLocal(
+      rootJoint.getWorldPosition(new Vector3()),
+    );
+    const handPos = handDisplay();
+    const achievedDir = handPos.clone().sub(shoulderDisplay);
+    const targetDir = T.clone().sub(shoulderDisplay);
+    const directionErrorDeg =
+      achievedDir.lengthSq() > 1e-12 && targetDir.lengthSq() > 1e-12
+        ? MathUtils.radToDeg(achievedDir.angleTo(targetDir))
+        : 0;
     farRows.push({
       i,
       target: arr(T),
       distance: s.distance,
       bendDeg: s.bendDeg,
-      errorM: handDisplay().distanceTo(ideal),
+      errorM: handPos.distanceTo(ideal),
+      directionErrorDeg,
       limited: s.limited,
     });
 
@@ -286,6 +314,14 @@ export function runIkEvaluation(
       summaryWithinShoulderLimits: summarize(
         farRows.filter((r) => !r.limited).map((r) => r.errorM),
         0,
+      ),
+      directionErrorDeg: summarizeDeg(
+        farRows.map((r) => r.directionErrorDeg ?? 0),
+      ),
+      directionErrorDegWithinShoulderLimits: summarizeDeg(
+        farRows
+          .filter((r) => !r.limited)
+          .map((r) => r.directionErrorDeg ?? 0),
       ),
       rows: farRows,
     },

@@ -111,7 +111,7 @@ export function createLayout(root: HTMLElement) {
    ([axis, min, max]) =>
      `<label class="slider-label" for="ik-${axis}"><span>Target ${axis.toUpperCase()}<small>model space (m)</small></span><output id="ik-${axis}-value">0.00</output></label><input id="ik-${axis}" type="range" min="${min}" max="${max}" step="0.005" value="0" disabled/>`,
  ).join("")}
- <button id="ik-reset" class="reset-pose-btn" disabled>Snap target to hand</button><div class="note"><span>IK status</span><b id="ik-status">Off</b></div>
+ <button id="ik-reset" class="reset-pose-btn" title="Snap target back to hand" disabled>Reset target</button><div class="note"><span>IK status</span><b id="ik-status">Off</b></div>
  <div class="section-caption">FOOT PLANTING <span>M7 · hip–knee IK keeps the ankles put</span></div><label class="toggle-row"><span>Leg IK<small>Drag green = foot (step forward/back, lift up), purple = knee direction · joint limits apply</small></span><input id="foot-toggle" type="checkbox" disabled/></label>
  <label class="slider-label" for="crouch"><span>Crouch depth<small>pelvis drop (m)</small></span><output id="crouch-value">0.000</output></label><input id="crouch" type="range" min="0" max="${FOOT_IK_CONFIG.maxCrouch}" step="0.005" value="0" disabled/>
  <button id="foot-reset" class="reset-pose-btn" disabled>Re-plant feet · reset knees</button><div class="note"><span>Leg IK status</span><b id="foot-status">Off</b></div>
@@ -277,7 +277,7 @@ export function bindPanel(store: Store, c: Commands) {
     });
     el("ik-status").textContent = !s.ik
       ? "Off"
-      : `${s.ikReachable ? "Reachable" : "Out of reach · clamped"}${s.ikLimited ? " · shoulder limit" : ""} · error ${(s.ikError * 1000).toFixed(3)} mm`;
+      : `${s.ikReachable ? "Reachable" : "Out of reach · clamped"}${s.ikLimited ? " · shoulder limit" : ""} · IK error: ${(s.ikError * 1000).toFixed(2)} mm`;
     // Foot planting re-solves hips and knees and overrides the ankles.
     for (const j of LEG_IK_JOINTS)
       el<HTMLInputElement>(j).disabled = armDisabled || s.footIk;

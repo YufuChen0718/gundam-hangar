@@ -621,3 +621,52 @@ test("squat clip: the pelvis follows the keyed drop and the feet stay planted th
   // after the clip (→ idle) the pelvis is back up
   assert.ok(Math.abs(a.footStatus().crouch) < 1e-9);
 });
+
+test("IK: target sitting on the root joint produces finite rotations (no NaN)", () => {
+  for (const prep of [straightArm(), skewedArm()]) {
+    const pole = prep.root.clone().add(new Vector3(0, -0.2, -0.3));
+    const sol = solveTwoBone(prep, prep.root.clone(), pole);
+    assert.equal(sol.reachable, false);
+    assert.equal(sol.distance, 0);
+    assert.ok(Number.isFinite(sol.bend));
+    assert.ok(
+      [sol.rootRotation.x, sol.rootRotation.y, sol.rootRotation.z, sol.rootRotation.w].every(
+        Number.isFinite,
+      ),
+    );
+    const end = twoBoneEnd(prep, sol.rootRotation, sol.bend);
+    assert.ok([end.x, end.y, end.z].every(Number.isFinite));
+  }
+});
+
+test("IK + interpolation: right-arm IK and foot planting work with both slerp and spline", () => {
+  for (const mode of ["slerp", "spline"] as const) {
+    const r = armRig();
+    const a = new Animator(r);
+    a.setTransitionMode("cut");
+    a.setInterpolation(mode);
+    a.manual({ rightShoulder: 30, rightElbow: 60 });
+    const { target, pole } = fkTargetAndPole(r);
+    a.setIkEnabled(true);
+    a.setIkPole(pole.x, pole.y, pole.z);
+    a.setIkTarget(target.x, target.y, target.z);
+    a.play("idle");
+    for (let k = 0; k < 20; k++) {
+      a.update(1 / 30);
+      assert.equal(a.interpolation, mode);
+      assert.ok(a.ikStatus().error < 1e-6, `${mode} idle arm IK error ${a.ikStatus().error}`);
+      assert.ok(Object.values(a.angles()).every(Number.isFinite));
+    }
+    a.setIkEnabled(false);
+    a.manual({ rightHip: 6, leftHip: 6, rightKnee: 12, leftKnee: 12, rightAnkle: 6, leftAnkle: 6 });
+    a.setFootIkEnabled(true);
+    const plants = a.footPlantPositions().map((p) => new Vector3(...p));
+    a.play("squat");
+    for (let k = 0; k < 40; k++) {
+      a.update(1 / 30);
+      assert.equal(a.interpolation, mode);
+      assert.ok(modelPos(r, "rightAnkle").distanceTo(plants[0]) < 1e-6);
+      assert.ok(modelPos(r, "leftAnkle").distanceTo(plants[1]) < 1e-6);
+    }
+  }
+});

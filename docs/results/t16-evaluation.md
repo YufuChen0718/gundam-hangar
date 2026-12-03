@@ -31,8 +31,8 @@ Pure Vector3/Quaternion math, shared by the arm and both legs.
    - The side direction is the mid joint's actual offset from the root→end line. It blends to `sideSign · (root→end × hinge)` when the chain is nearly straight. Because of this, a skewed hinge does not add extra twist.
 4. **No flips.** Near full extension, both bend branches can be valid. The solver then keeps the branch nearest to last frame's bend. If the pole lies on the root→target line, it reuses last frame's pole direction.
 5. **3D root limits.** A swing–twist decomposition about the bone axis limits the root:
-   - shoulder: swing cone 110°, twist ±60°;
-   - hip: swing cone 75°, twist ±25°.
+   - shoulder: swing cone 110°, twist ±60° (`clampSwingTwist`);
+   - hip: anatomical elliptical swing–twist limit (`clampSwingEllipse`): pitch in `JOINT_LIMITS` [−20°, 45°], sideways ±12°, twist ±15°.
 
 ### Integration: `src/animation/animator.ts`
 
@@ -89,7 +89,7 @@ Raw data:
 - `t16-foot-crouch.csv`
 - `t16-ik-summary.json`
 
-Screenshots: `t16-ik-reach-forward.png`, `t16-ik-reach-up.png`, `t16-foot-crouch.png`.
+Screenshots: `t16-ik-reach.png`, `t16-ik-unreachable.png`, `t16-ik-off.png`, `t16-ik-reach-forward.png`, `t16-ik-reach-up.png`, `t16-foot-crouch.png`.
 
 ### Arm chain
 
@@ -108,10 +108,10 @@ Targets come from our own FK, using a random shoulder swing and twist inside the
 
 ### Unreachable targets (200 too far + 200 too close)
 
-- **Too far (2 × maxReach):** we measure the error against the closest reachable point on the shoulder→target ray.
-  - 50 of the 200 directions lie inside the shoulder cone. For those, the max error is **5.7e-16 m**, so the arm straightens and points exactly at the target.
-  - The other 150 directions lie outside the 110° cone, for example behind the back. There the shoulder limit clamps the result, which is intended (median 0.118 m).
-- **Too close (0.3 × minReach):** the elbow stops exactly at its bend limit (bend error 0 rad).
+- **Too far (1.2–2.0 × maxReach):** we measure both the position error against the closest reachable point on the shoulder→target ray and the angular direction error between `shoulder→hand` and `shoulder→target`.
+  - 50 of the 200 directions lie inside the shoulder cone. For those, the max position error is **5.66e-16 m** and the angular direction error is mean **1.92e-7°**, p95 **8.54e-7°**, max **1.21e-6°**, so the arm straightens and points exactly at the target.
+  - The other 150 directions lie outside the 110° cone (e.g. behind the back), where the shoulder limit clamps the result as intended (all 200 targets: position median 0.118 m, direction error mean 15.51° / median 12.51° / p95 51.57° / max 69.11°).
+- **Too close (0.2–0.8 × minReach):** the elbow stops exactly at its bend limit (bend error 0 rad).
 
 ### Smoothness through full extension
 
@@ -135,7 +135,14 @@ The comparison uses the same pelvis drops for both rows. The FK row uses the exi
 | | max ankle displacement from standing | foot tilt |
 |---|---|---|
 | FK crouch + grounding (no IK) | **92.8 mm** (horizontal slide) | – |
-| Foot planting IK (27 of 28 drops reachable) | **3.2e-16 m** | 0° |
+| Foot planting IK (27 of 28 drops reachable) | **2.24e-16 m** horizontal / **2.50e-16 m** 3D | 0° |
+
+### Post-merge compatibility checks (T15 spline + skinning modes)
+
+Re-run after merging `origin/main` (T15 squad spline) into T16:
+
+- **Interpolation modes (IK on during `idle`):** `slerp` IK error **2.29e-16 m**, `spline` IK error **7.85e-17 m** (all joint angles finite).
+- **Skinning modes (IK on):** `rigid` **2.22e-16 m**, `lbs` **2.22e-16 m**, `three` **2.22e-16 m** (all joint angles finite, zero console errors).
 
 **Squat clip (real rig, browser):** the pelvis reaches the keyed 0.08 m drop. Over the whole clip in Blend mode, both ankles stay within **4.5e-16 m** of their planted positions, and the clip ends in idle with zero drop.
 
