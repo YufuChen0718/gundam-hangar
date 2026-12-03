@@ -11,7 +11,8 @@
     "check:ik": "node scripts/ik-check.mjs",
     "eval:spline": "node --import tsx scripts/evaluate-spline.ts",
     "eval:t11": "node scripts/eval-t11.mjs",
-    "record:ik": "node scripts/record-ik-demo.mjs"
+    "record:ik": "node scripts/record-ik-demo.mjs",
+    "video:final": "node scripts/make-final-video.mjs"
   },
   "dependencies": {
     "three": "0.187.0"

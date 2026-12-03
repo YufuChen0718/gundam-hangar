@@ -5,6 +5,11 @@ These notes feed directly into the milestone and final reports.
 
 ---
 
+## 2026-12-03 · CS184 final project video & showcase GIF pipeline (`media/final-video`)
+- **Added (`scripts/make-final-video.mjs`, `package.json` `video:final`, `docs/final-video-timeline.md`):** fully scripted Playwright (headed Chrome on Apple M4 Pro Metal GPU, `1920×1080`) + `ffmpeg` pipeline producing `docs/results/video-raw/final/gundam-hangar-final.mp4` (`1:52.6` / `112.6 s`, `22.39 MB`, H.264 High `yuv420p` 30 fps `faststart` + silent 48 kHz stereo AAC audio track), `showcase.gif` (`960×540`, 7.0 s closed-loop Arm IK, `1.12 MB` @ 20 fps), `timeline.md`, 16 review thumbnails, and a 4×4 `thumbs/contact-sheet.png`.
+- **Timeline:** 9 sections with `0.4 s` crossfades — Title card, Sentinel 180° orbit, animated Cycles bake before/after wipe, live tight side-by-side Smooth LBS vs. Rigid armor (55° knee bend + ±40° twist crouch) + `maxArticulation` strain heatmap pair (`10.4%` vs `~0`), socket equipment (Beam Saber → Rifle → Shield toggle), full-screen live Arm IK (`0.00 mm` / `Out of reach` live HUD readout, zero cropped UI) + low-camera FK foot slide (`~93 mm`) vs. Foot planting IK (`0 mm`), Swing Slerp vs. Squad spline + Cut vs. Blend (`239°/s → 31°/s`), Ken-Burns T11 evaluation plots (`~1 ms` frame / `+0.1 ms` IK; Cut vs. `0.3 s` blend velocity spike), and Rifle + R-arm aim hero shot → End card with live demo & repo URLs.
+- **Verification:** `blackdetect` reports 0 black segments > 0.4 s; all 16 thumbnails and `contact-sheet.png` visually inspected; `npm test` **38/38 pass**, `npm run build` passes cleanly, `node scripts/browser-check.mjs` **12/12 pass** (0 console/HTTP errors). Zero app behavior changes.
+
 ## 2026-12-03 · T11 follow-up: CPU stage breakdown, GPU timer, and uncapped benchmark
 - **Problem:** initial headed Chrome runs on Apple M4 Pro hit the 120 Hz ProMotion vsync cap (`8.30 ms / 120.5 FPS` on all 6 configs), hiding config-level scaling.
 - **Changes (`src/animation/animator.ts`, `src/debug/diagnostics.ts`, `src/app/commands.ts`, `src/main.ts`, `src/ui/desktopPanel.ts`, `scripts/eval-t11.mjs`, `scripts/plot_t11.py`):**
