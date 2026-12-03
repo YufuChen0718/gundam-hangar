@@ -11,8 +11,10 @@ import {
   NoToneMapping,
   PerspectiveCamera,
   Scene,
+  Spherical,
   SRGBColorSpace,
   TorusGeometry,
+  Vector3,
   WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
@@ -106,6 +108,18 @@ export function createScene(container: HTMLElement) {
       .sub(controls.target)
       .multiplyScalar(factor)
       .add(controls.target);
+    controls.update();
+  }
+  function orbitStep(dAzimuthDeg: number, dPolarDeg: number) {
+    const offset = new Vector3().subVectors(camera.position, controls.target);
+    const sph = new Spherical().setFromVector3(offset);
+    sph.theta += (dAzimuthDeg * Math.PI) / 180;
+    sph.phi = Math.max(
+      0.25,
+      Math.min(controls.maxPolarAngle, sph.phi + (dPolarDeg * Math.PI) / 180),
+    );
+    offset.setFromSpherical(sph);
+    camera.position.copy(controls.target).add(offset);
     controls.update();
   }
   function focus(
@@ -286,6 +300,7 @@ export function createScene(container: HTMLElement) {
     back,
     top,
     zoom,
+    orbitStep,
     focus,
     setShadows,
     measureSilhouetteHoleView,

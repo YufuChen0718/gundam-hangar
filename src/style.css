@@ -297,6 +297,9 @@ h1 {
   right: 24px;
   bottom: 155px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 48px);
   align-items: center;
   gap: 3px;
   padding: 5px;
@@ -901,6 +904,40 @@ footer span {
   margin: 0;
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+@media (pointer: coarse) {
+  button,
+  .tabs button,
+  .camera-tools button,
+  .presets button,
+  .model-switch button,
+  .reset-pose-btn,
+  .loadout-toggle-btn,
+  .play-button,
+  .text-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .toggle-row,
+  .eval-joint-chip,
+  .loadout-card {
+    min-height: 44px;
+  }
+  input[type="checkbox"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  input[type="range"] {
+    min-height: 36px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .loader {

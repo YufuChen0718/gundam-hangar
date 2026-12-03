@@ -109,7 +109,7 @@ export function createLayout(root: HTMLElement) {
  <div class="loadout-shield-card"><img src="./assets/thumbs/thumb-shield.png" alt="Shield"/><label class="toggle-row"><span>Crimson Shield<small>Mounted on the outer forearm</small></span><input id="loadout-shield-toggle" type="checkbox" checked disabled/></label></div>
  <div class="note"><span>M6 attachment chain</span><code>M_world = M_joint · M_socket · M_offset</code>. <b>Aim</b> auto-equips the rifle; <b>Swing</b> auto-equips the beam saber.</div></div></aside>
  <section class="stage"><div id="viewport" aria-label="Rotatable 3D model"></div><div class="stage-top"><div><div class="eyebrow">MODEL STUDY / T13–M6</div><h1>Full-body 15-joint FK, rigid armor and socket equipment.</h1><p>Pelvis-rooted hierarchy · rigid hard-surface armor · beam saber / rifle in the right hand, shield on the left forearm.</p></div><span class="stage-badge" id="model-badge">SENTINEL 15-JOINT · GLB</span></div>
- <div id="loading" role="status"><span class="loader"></span><strong>Loading the hangar</strong><span>Loading the rigged model and equipment…</span></div><div class="camera-tools" aria-label="Camera controls"><button data-camera="orbit" title="Three-quarter view">◈</button><button data-camera="front">Front</button><button data-camera="side">Side</button><span></span><button data-zoom="in" aria-label="Zoom in">＋</button><button data-zoom="out" aria-label="Zoom out">−</button></div>
+ <div id="loading" role="status"><span class="loader"></span><strong>Loading the hangar</strong><span>Loading the rigged model and equipment…</span></div><div class="camera-tools" aria-label="Camera controls"><button data-orbit="left" title="Rotate left" aria-label="Rotate view left">↺</button><button data-orbit="right" title="Rotate right" aria-label="Rotate view right">↻</button><button data-orbit="up" title="Tilt up" aria-label="Tilt view up">↑</button><button data-orbit="down" title="Tilt down" aria-label="Tilt view down">↓</button><span></span><button data-camera="orbit" title="Reset view (three-quarter orbit)" aria-label="Reset view">◈</button><button data-camera="front">Front</button><button data-camera="side">Side</button><span></span><button data-zoom="in" aria-label="Zoom in">＋</button><button data-zoom="out" aria-label="Zoom out">−</button></div>
  <div class="stage-bottom"><span><i class="live-dot"></i> <b id="stage-status">Waiting for model</b></span><span>Drag to rotate · scroll to zoom · right-drag to pan</span></div>
  <div class="timeline"><button id="play" class="play-button" disabled aria-label="Play full-body animation">▶</button><div class="timeline-body"><div><strong>Full-body motion test</strong><span id="time-label">0.00 / 6.00 s</span></div><input id="timeline" type="range" min="0" max="6" step="0.01" value="0" aria-label="Animation time" disabled/><div class="timeline-ticks"><span>Rest</span><span>Raise</span><span>Hold</span><span>Return</span></div></div><button id="reset-pose" class="text-button" disabled>Reset pose ↺</button></div>
  </section><aside class="inspector"><div class="panel-heading"><div class="eyebrow">CONTROL DECK</div><h2>Model Lab <span>15J</span></h2><p>15-joint hierarchical FK rooted at the pelvis, with a library of test poses.</p></div>
@@ -124,6 +124,11 @@ export function createLayout(root: HTMLElement) {
  <button id="ik-reset" class="reset-pose-btn" title="Snap target back to hand" disabled>Reset target</button><div class="note"><span>IK status</span><b id="ik-status">Off</b></div>
  <div class="section-caption">FOOT PLANTING <span>M7 · hip–knee IK keeps the ankles put</span></div><label class="toggle-row"><span>Leg IK<small>Drag green = foot (step forward/back, lift up), purple = knee direction · joint limits apply</small></span><input id="foot-toggle" type="checkbox" disabled/></label>
  <label class="slider-label" for="crouch"><span>Crouch depth<small>pelvis drop (m)</small></span><output id="crouch-value">0.000</output></label><input id="crouch" type="range" min="0" max="${FOOT_IK_CONFIG.maxCrouch}" step="0.005" value="0" disabled/>
+ <label class="slider-label" for="foot-r-z"><span>R.Foot step<small>forward / back (m)</small></span><output id="foot-r-z-value">0.000</output></label><input id="foot-r-z" type="range" min="-0.16" max="0.16" step="0.005" value="0" disabled/>
+ <label class="slider-label" for="foot-r-y"><span>R.Foot lift<small>height (m)</small></span><output id="foot-r-y-value">0.000</output></label><input id="foot-r-y" type="range" min="0" max="0.14" step="0.005" value="0" disabled/>
+ <label class="slider-label" for="foot-l-z"><span>L.Foot step<small>forward / back (m)</small></span><output id="foot-l-z-value">0.000</output></label><input id="foot-l-z" type="range" min="-0.16" max="0.16" step="0.005" value="0" disabled/>
+ <label class="slider-label" for="foot-l-y"><span>L.Foot lift<small>height (m)</small></span><output id="foot-l-y-value">0.000</output></label><input id="foot-l-y" type="range" min="0" max="0.14" step="0.005" value="0" disabled/>
+ <label class="slider-label" for="foot-knee-spread"><span>Knee pole turn<small>outward / inward (°)</small></span><output id="foot-knee-spread-value">0°</output></label><input id="foot-knee-spread" type="range" min="-15" max="15" step="1" value="0" disabled/>
  <button id="foot-reset" class="reset-pose-btn" disabled>Re-plant feet · reset knees</button><div class="note"><span>Leg IK status</span><b id="foot-status">Off</b></div>
  <div class="section-caption">TEST POSES <span>9 full-body test poses</span></div><div class="presets presets-grid">${TEST_POSES.map(
    (p) =>
@@ -250,6 +255,15 @@ export function bindPanel(store: Store, c: Commands) {
           c.camera(b.dataset.camera as "front" | "side" | "orbit")),
     );
   document
+    .querySelectorAll<HTMLButtonElement>("[data-orbit]")
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          c.orbitCamera(
+            b.dataset.orbit as "left" | "right" | "up" | "down",
+          )),
+    );
+  document
     .querySelectorAll<HTMLButtonElement>("[data-zoom]")
     .forEach((b) => (b.onclick = () => c.zoom(b.dataset.zoom as "in" | "out")));
   for (const j of JOINTS)
@@ -278,6 +292,32 @@ export function bindPanel(store: Store, c: Commands) {
     c.setFootIkEnabled((e.target as HTMLInputElement).checked);
   el<HTMLInputElement>("crouch").oninput = (e) =>
     c.setCrouch(Number((e.target as HTMLInputElement).value));
+  el<HTMLInputElement>("foot-r-z").oninput = (e) =>
+    c.setFootSliderOffset(
+      0,
+      Number((e.target as HTMLInputElement).value),
+      store.get().footOffsets[0][1],
+    );
+  el<HTMLInputElement>("foot-r-y").oninput = (e) =>
+    c.setFootSliderOffset(
+      0,
+      store.get().footOffsets[0][0],
+      Number((e.target as HTMLInputElement).value),
+    );
+  el<HTMLInputElement>("foot-l-z").oninput = (e) =>
+    c.setFootSliderOffset(
+      1,
+      Number((e.target as HTMLInputElement).value),
+      store.get().footOffsets[1][1],
+    );
+  el<HTMLInputElement>("foot-l-y").oninput = (e) =>
+    c.setFootSliderOffset(
+      1,
+      store.get().footOffsets[1][0],
+      Number((e.target as HTMLInputElement).value),
+    );
+  el<HTMLInputElement>("foot-knee-spread").oninput = (e) =>
+    c.setFootKneeSpread(Number((e.target as HTMLInputElement).value));
   el("foot-reset").onclick = c.resetFootPlant;
   el<HTMLInputElement>("eval-shadows-toggle").onchange = (e) =>
     c.setShadows((e.target as HTMLInputElement).checked);
@@ -344,6 +384,21 @@ export function bindPanel(store: Store, c: Commands) {
     el<HTMLInputElement>("crouch").disabled = armDisabled || !s.footIk;
     el<HTMLInputElement>("crouch").value = String(s.crouch);
     el<HTMLOutputElement>("crouch-value").value = s.crouch.toFixed(3);
+    const footSliderPairs: [string, number][] = [
+      ["foot-r-z", s.footOffsets[0][0]],
+      ["foot-r-y", s.footOffsets[0][1]],
+      ["foot-l-z", s.footOffsets[1][0]],
+      ["foot-l-y", s.footOffsets[1][1]],
+    ];
+    for (const [id, val] of footSliderPairs) {
+      el<HTMLInputElement>(id).disabled = armDisabled || !s.footIk;
+      el<HTMLInputElement>(id).value = String(val);
+      el<HTMLOutputElement>(`${id}-value`).value = val.toFixed(3);
+    }
+    el<HTMLInputElement>("foot-knee-spread").disabled = armDisabled || !s.footIk;
+    el<HTMLInputElement>("foot-knee-spread").value = String(s.footKneeSpreadDeg);
+    el<HTMLOutputElement>("foot-knee-spread-value").value =
+      `${Math.round(s.footKneeSpreadDeg)}°`;
     el<HTMLButtonElement>("foot-reset").disabled = armDisabled || !s.footIk;
     el("foot-status").textContent = !s.footIk
       ? "Off"

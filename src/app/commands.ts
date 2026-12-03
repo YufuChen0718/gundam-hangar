@@ -90,6 +90,8 @@ export function createCommands(
   const tmpTarget = new Vector3();
   const tmpPole = new Vector3();
   const tmpShoulder = new Vector3();
+  let footBasePlants: [[number, number, number], [number, number, number]] | null =
+    null;
 
   const repaint = () =>
     appearance.apply(store.get().parts, store.get().wireframe, original);
@@ -307,6 +309,20 @@ export function createCommands(
     setFootIkEnabled: (on: boolean) => {
       if (store.get().mode === "original") return;
       animator.setFootIkEnabled(on);
+      if (on) {
+        const [r, l] = animator.footPlantPositions();
+        footBasePlants = [
+          [r[0], r[1], r[2]],
+          [l[0], l[1], l[2]],
+        ];
+        store.set({
+          footOffsets: [
+            [0, 0],
+            [0, 0],
+          ],
+          footKneeSpreadDeg: 0,
+        });
+      }
       sync();
       updateIkGizmo();
     },
@@ -352,10 +368,68 @@ export function createCommands(
       sync();
       updateIkGizmo();
     },
+    /** Pinch-friendly foot step/lift slider control (0 = right, 1 = left). */
+    setFootSliderOffset: (leg: 0 | 1, dz: number, dy: number) => {
+      if (store.get().mode === "original" || !animator.footIsEnabled) return;
+      if (!footBasePlants) {
+        const [r, l] = animator.footPlantPositions();
+        footBasePlants = [
+          [r[0], r[1], r[2]],
+          [l[0], l[1], l[2]],
+        ];
+      }
+      const base = footBasePlants[leg];
+      animator.setFootPlant(leg, base[0], base[1] + Math.max(0, dy), base[2] + dz);
+      const nextOffsets: [[number, number], [number, number]] = [
+        [...store.get().footOffsets[0]],
+        [...store.get().footOffsets[1]],
+      ];
+      const achieved = animator.footPlantPositions()[leg];
+      nextOffsets[leg] = [achieved[2] - base[2], Math.max(0, achieved[1] - base[1])];
+      store.set({ footOffsets: nextOffsets });
+      sync();
+      updateIkGizmo();
+    },
+    /** Pinch-friendly symmetric knee-pole yaw offset (deg, -15..+15). */
+    setFootKneeSpread: (deg: number) => {
+      if (store.get().mode === "original" || !animator.footIsEnabled) return;
+      const clamped = MathUtils.clamp(deg, -15, 15);
+      const rad = MathUtils.degToRad(clamped);
+      rig.displayRoot.updateMatrixWorld(true);
+      (["rightKnee", "leftKnee"] as const).forEach((jointName, i) => {
+        const kneeModel = rig.displayRoot.worldToLocal(
+          rig.joints[jointName].getWorldPosition(new Vector3()),
+        );
+        const sign = i === 0 ? -1 : 1;
+        const dirX = sign * Math.sin(rad);
+        const dirZ = Math.cos(rad);
+        animator.setFootPole(
+          i as 0 | 1,
+          kneeModel.x + dirX * 0.5,
+          kneeModel.y,
+          kneeModel.z + dirZ * 0.5,
+        );
+      });
+      store.set({ footKneeSpreadDeg: clamped });
+      sync();
+      updateIkGizmo();
+    },
     /** Re-plant both feet at the current clip / manual pose (knee poles back to auto). */
     resetFootPlant: () => {
       if (store.get().mode === "original") return;
       animator.resetFootPlant();
+      const [r, l] = animator.footPlantPositions();
+      footBasePlants = [
+        [r[0], r[1], r[2]],
+        [l[0], l[1], l[2]],
+      ];
+      store.set({
+        footOffsets: [
+          [0, 0],
+          [0, 0],
+        ],
+        footKneeSpreadDeg: 0,
+      });
       sync();
       updateIkGizmo();
     },
@@ -510,6 +584,12 @@ export function createCommands(
               : world.resetCamera(),
     zoom: (direction: "in" | "out") =>
       world.zoom(direction === "in" ? 0.85 : 1.15),
+    orbitCamera: (direction: "left" | "right" | "up" | "down") => {
+      if (direction === "left") world.orbitStep(-20, 0);
+      else if (direction === "right") world.orbitStep(20, 0);
+      else if (direction === "up") world.orbitStep(0, -12);
+      else world.orbitStep(0, 12);
+    },
     focusCamera: (
       target: [number, number, number],
       cameraPos: [number, number, number],
