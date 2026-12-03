@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --import tsx --test tests/*.test.ts",
+    "check:ik": "node scripts/ik-check.mjs",
     "eval:spline": "node --import tsx scripts/evaluate-spline.ts"
   },
   "dependencies": {

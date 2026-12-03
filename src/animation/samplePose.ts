@@ -19,6 +19,7 @@ export interface PreparedKeyframe {
   controlIn: Pose;
   controlOut: Pose;
   ease: Ease;
+  pelvisDrop: number;
 }
 export interface PreparedClip {
   name: string;
@@ -27,6 +28,8 @@ export interface PreparedClip {
   next?: ActionName;
   interpolation: Interpolation;
   keys: PreparedKeyframe[];
+  /** True if any key sets pelvisDrop (the clip lowers the body via foot planting). */
+  hasPelvisDrop: boolean;
 }
 export function emptyPose(): Pose {
   return Object.fromEntries(JOINTS.map((j) => [j, new Quaternion()])) as Pose;
@@ -253,9 +256,11 @@ export function compileClip(clip: Clip): PreparedClip {
     loop: clip.loop,
     next: clip.next,
     interpolation: clip.interpolation ?? "slerp",
+    hasPelvisDrop: clip.keys.some((k) => (k.pelvisDrop ?? 0) !== 0),
     keys: clip.keys.map((k, i) => ({
       t: k.t,
       ease: k.ease ?? "linear",
+      pelvisDrop: k.pelvisDrop ?? 0,
       pose: poses[i],
       controlIn: controlIn[i],
       controlOut: controlOut[i],
@@ -264,6 +269,30 @@ export function compileClip(clip: Clip): PreparedClip {
 }
 
 export function samplePose(clip: PreparedClip, time: number, out: Pose): Pose {
+  const { a, b, rawU, easedU } = segmentAt(clip, time);
+  if (a === b) {
+    for (const j of JOINTS) out[j].copy(a.pose[j]);
+    return out;
+  }
+  if (clip.interpolation === "spline") {
+    // The spline already carries the velocity across keys, so per-segment
+    // easing (which forces zero speed at every key) is deliberately skipped.
+    for (const j of JOINTS)
+      squad(a.pose[j], b.pose[j], a.controlOut[j], b.controlIn[j], rawU, out[j]);
+    return out;
+  }
+  for (const j of JOINTS) out[j].slerpQuaternions(a.pose[j], b.pose[j], easedU);
+  return out;
+}
+
+/** Pelvis drop (m) at `time`, same keys and easing as the joint channels. */
+export function samplePelvisDrop(clip: PreparedClip, time: number): number {
+  const { a, b, easedU } = segmentAt(clip, time);
+  if (a === b) return a.pelvisDrop;
+  return a.pelvisDrop + (b.pelvisDrop - a.pelvisDrop) * easedU;
+}
+
+function segmentAt(clip: PreparedClip, time: number) {
   if (!Number.isFinite(time)) throw new Error("Non-finite playback time");
   const t = clip.loop
     ? ((time % clip.duration) + clip.duration) % clip.duration
@@ -279,19 +308,7 @@ export function samplePose(clip: PreparedClip, time: number, out: Pose): Pose {
         b = clip.keys[i + 1];
         break;
       }
-  if (a === b) {
-    for (const j of JOINTS) out[j].copy(a.pose[j]);
-    return out;
-  }
-  let u = MathUtils.clamp((t - a.t) / (b.t - a.t), 0, 1);
-  if (clip.interpolation === "spline") {
-    // The spline already carries the velocity across keys, so per-segment
-    // easing (which forces zero speed at every key) is deliberately skipped.
-    for (const j of JOINTS)
-      squad(a.pose[j], b.pose[j], a.controlOut[j], b.controlIn[j], u, out[j]);
-    return out;
-  }
-  if (a.ease === "easeInOut") u = u * u * (3 - 2 * u);
-  for (const j of JOINTS) out[j].slerpQuaternions(a.pose[j], b.pose[j], u);
-  return out;
+  const rawU = a === b ? 0 : MathUtils.clamp((t - a.t) / (b.t - a.t), 0, 1);
+  const easedU = a.ease === "easeInOut" ? rawU * rawU * (3 - 2 * rawU) : rawU;
+  return { a, b, rawU, easedU };
 }
