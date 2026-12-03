@@ -2,6 +2,7 @@ import type { JointName } from "../mecha/types";
 import { clampJointAngle } from "../mecha/rigConfig";
 
 export type Ease = "linear" | "easeInOut";
+export type Interpolation = "slerp" | "spline";
 export type ActionName = "idle" | "aim" | "swing" | "squat";
 export type TransitionMode = "blend" | "cut";
 export type AnimatorStatus = "playing" | "transitioning" | "holding";
@@ -19,6 +20,8 @@ export interface Clip {
   duration: number;
   loop: boolean;
   next?: ActionName;
+  /** Per-clip default; the Animator's UI switch overrides every clip at once. */
+  interpolation?: Interpolation;
   keys: Keyframe[];
 }
 

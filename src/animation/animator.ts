@@ -18,7 +18,12 @@ import {
   SKIRT_FK_CONFIG,
 } from "../mecha/rigConfig";
 import { CLIPS, raiseArm } from "./clips";
-import type { ActionName, AnimatorStatus, TransitionMode } from "./clips";
+import type {
+  ActionName,
+  AnimatorStatus,
+  Interpolation,
+  TransitionMode,
+} from "./clips";
 import {
   compileClip,
   emptyPose,
@@ -1041,6 +1046,19 @@ export class Animator {
 
   setTransitionMode(mode: TransitionMode) {
     this.transitionMode = mode;
+  }
+
+  get interpolation(): Interpolation {
+    return this.activeClip.interpolation;
+  }
+
+  /** Applies to every clip so switching actions keeps the chosen curve. */
+  setInterpolation(mode: Interpolation) {
+    for (const clip of Object.values(this.compiledClips))
+      clip.interpolation = mode;
+    this.demoClip.interpolation = mode;
+    this.evaluateCurrentTime();
+    this.apply();
   }
 
   play(action?: ActionName) {

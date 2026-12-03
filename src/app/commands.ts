@@ -22,7 +22,11 @@ import { loadOriginal, loadPrepared } from "../mecha/loadMecha";
 import { EquipmentManager } from "../mecha/equipment";
 import { Appearance } from "../mecha/appearance";
 import { Animator } from "../animation/animator";
-import type { ActionName, TransitionMode } from "../animation/clips";
+import type {
+  ActionName,
+  Interpolation,
+  TransitionMode,
+} from "../animation/clips";
 import { runFootEvaluation, runIkEvaluation } from "../animation/ikEvaluation";
 import type {
   FootEvalOptions,
@@ -90,6 +94,7 @@ export function createCommands(
       action: animator.action,
       status: animator.status,
       transitionMode: animator.transitionMode,
+      interpolation: animator.interpolation,
       angles: animator.angles(),
       time: animator.time,
       duration: animator.duration,
@@ -220,6 +225,12 @@ export function createCommands(
       animator.setTransitionMode(mode);
       store.set({ transitionMode: mode });
       sync();
+    },
+    setInterpolation: (mode: Interpolation) => {
+      animator.setInterpolation(mode);
+      store.set({ interpolation: mode });
+      sync();
+      updateIkGizmo();
     },
     seek: (time: number) => {
       if (store.get().mode === "original") return;
@@ -614,6 +625,7 @@ export function createCommands(
       action: animator.action,
       status: animator.status,
       transitionMode: animator.transitionMode,
+      interpolation: animator.interpolation,
       rightHandItem: store.get().rightHandItem,
       saberBladeVisible: store.get().saberBlade,
       shieldVisible: store.get().shield,

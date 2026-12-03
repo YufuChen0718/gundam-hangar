@@ -8,7 +8,11 @@ import type {
   RightHandItem,
   SkinningMode,
 } from "../mecha/types";
-import type { ActionName, TransitionMode } from "../animation/clips";
+import type {
+  ActionName,
+  Interpolation,
+  TransitionMode,
+} from "../animation/clips";
 import { FOOT_IK_CONFIG, JOINT_LIMITS, TEST_POSES } from "../mecha/rigConfig";
 
 const JOINT_GROUPS: {
@@ -101,7 +105,7 @@ export function createLayout(root: HTMLElement) {
  </section><aside class="inspector"><div class="panel-heading"><div class="eyebrow">CONTROL DECK</div><h2>Model Lab <span>15J</span></h2><p>15-joint hierarchical FK rooted at the pelvis, with a library of test poses.</p></div>
  <div class="model-switch" role="group" aria-label="Model version"><button data-model="sentinel" class="active" disabled>Sentinel (new)</button><button data-model="legacy" disabled>Legacy</button></div>
  <div class="tabs" role="tablist"><button role="tab" aria-selected="true" aria-controls="panel-pose" data-tab="pose" class="active">Pose</button><button role="tab" aria-selected="false" aria-controls="panel-equipment" data-tab="equipment">Equipment</button><button role="tab" aria-selected="false" aria-controls="panel-inspect" data-tab="inspect">Inspect</button></div>
- <div class="panel-content"><section id="panel-pose" role="tabpanel"><div class="section-caption">ACTIONS <span>idle / aim / swing / squat</span></div><div class="presets"><button data-action="idle" disabled>Idle</button><button data-action="aim" disabled>Aim</button><button data-action="swing" disabled>Swing</button><button data-action="squat" disabled title="Keys the pelvis height; Leg IK keeps the feet planted">Squat</button></div><div class="section-caption">TRANSITION <span>M5 switching mode</span></div><div class="model-switch" style="margin:10px 0 18px" role="group" aria-label="Transition mode"><button data-transition="blend" class="active" disabled>Blend (0.3s)</button><button data-transition="cut" disabled>Cut</button></div>
+ <div class="panel-content"><section id="panel-pose" role="tabpanel"><div class="section-caption">ACTIONS <span>idle / aim / swing / squat</span></div><div class="presets"><button data-action="idle" disabled>Idle</button><button data-action="aim" disabled>Aim</button><button data-action="swing" disabled>Swing</button><button data-action="squat" disabled title="Keys the pelvis height; Leg IK keeps the feet planted">Squat</button></div><div class="section-caption">TRANSITION <span>M5 switching mode</span></div><div class="model-switch" style="margin:10px 0 18px" role="group" aria-label="Transition mode"><button data-transition="blend" class="active" disabled>Blend (0.3s)</button><button data-transition="cut" disabled>Cut</button></div><div class="section-caption">INTERPOLATION <span>M4 keyframe curve</span></div><div class="model-switch" style="margin:10px 0 18px" role="group" aria-label="Interpolation mode"><button data-interpolation="slerp" class="active" disabled>Slerp (baseline)</button><button data-interpolation="spline" disabled>Spline (squad)</button></div>
  <div class="section-caption">TWO-BONE IK <span>M7 · right hand reaches a target</span></div><label class="toggle-row"><span>Right-arm IK<small>Drag the orange target in the viewport · cyan = elbow pole</small></span><input id="ik-toggle" type="checkbox" disabled/></label>
  ${IK_AXES.map(
    ([axis, min, max]) =>
@@ -191,6 +195,13 @@ export function bindPanel(store: Store, c: Commands) {
       (b) =>
         (b.onclick = () =>
           c.setTransitionMode(b.dataset.transition as TransitionMode)),
+    );
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-interpolation]")
+    .forEach(
+      (b) =>
+        (b.onclick = () =>
+          c.setInterpolation(b.dataset.interpolation as Interpolation)),
     );
   document
     .querySelectorAll<HTMLButtonElement>("[data-camera]")
@@ -315,6 +326,15 @@ export function bindPanel(store: Store, c: Commands) {
         b.classList.toggle(
           "active",
           b.dataset.transition === s.transitionMode,
+        );
+      });
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-interpolation]")
+      .forEach((b) => {
+        b.disabled = armDisabled;
+        b.classList.toggle(
+          "active",
+          b.dataset.interpolation === s.interpolation,
         );
       });
     document

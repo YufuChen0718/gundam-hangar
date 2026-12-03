@@ -9,6 +9,7 @@ import {
   samplePose,
 } from "../src/animation/samplePose";
 import { Animator } from "../src/animation/animator";
+import { CLIPS } from "../src/animation/clips";
 import { LbsManager } from "../src/mecha/lbs";
 import { JOINTS, SECONDARY_SKIRT_JOINTS } from "../src/mecha/types";
 import type {
@@ -160,6 +161,162 @@ test("non-monotonic keys are rejected", () => {
       ],
     }),
   );
+});
+
+test("spline curve passes through every authored keyframe of every clip", () => {
+  for (const source of Object.values(CLIPS)) {
+    const clip = compileClip({ ...source, interpolation: "spline" });
+    for (const key of clip.keys) {
+      const sampled = samplePose(clip, key.t, emptyPose());
+      for (const j of JOINTS)
+        assert.ok(
+          sampled[j].angleTo(key.pose[j]) < 1e-6,
+          `${source.name} missed key ${j} at t=${key.t}`,
+        );
+    }
+  }
+});
+
+test("q and -q are treated as the same rotation (short arc, no 300-degree detour)", () => {
+  const longWay = compileClip({
+    name: "long",
+    duration: 2,
+    loop: false,
+    interpolation: "spline",
+    keys: [
+      { t: 0, pose: {} },
+      { t: 1, pose: { rightElbow: [200, 0, 0] } },
+      { t: 2, pose: {} },
+    ],
+  });
+  const shortWay = compileClip({
+    name: "short",
+    duration: 2,
+    loop: false,
+    interpolation: "spline",
+    keys: [
+      { t: 0, pose: {} },
+      { t: 1, pose: { rightElbow: [-160, 0, 0] } },
+      { t: 2, pose: {} },
+    ],
+  });
+  // The compiler flips the 200-degree key to the -160-degree hemisphere.
+  assert.ok(
+    longWay.keys[1].pose.rightElbow.dot(shortWay.keys[1].pose.rightElbow) > 0.99,
+  );
+  for (const t of [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]) {
+    const a = samplePose(longWay, t, emptyPose()).rightElbow;
+    const b = samplePose(shortWay, t, emptyPose()).rightElbow;
+    assert.ok(a.angleTo(b) < 1e-6, `curves differ at t=${t}`);
+  }
+});
+
+function signedXRadPerS(
+  clip: ReturnType<typeof compileClip>,
+  t0: number,
+  t1: number,
+): number {
+  const a = samplePose(clip, t0, emptyPose()).rightShoulder;
+  const b = samplePose(clip, t1, emptyPose()).rightShoulder;
+  const rel = a.clone().invert().multiply(b).normalize();
+  if (rel.w < 0) rel.set(-rel.x, -rel.y, -rel.z, -rel.w);
+  return (2 * Math.atan2(rel.x, rel.w)) / (t1 - t0);
+}
+
+test("spline angular velocity is continuous at keys while linear slerp is not", () => {
+  const source = {
+    name: "uniform",
+    duration: 4,
+    loop: false,
+    keys: [
+      { t: 0, pose: { rightShoulder: [0, 0, 0] as [number, number, number] } },
+      { t: 1, pose: { rightShoulder: [40, 0, 0] as [number, number, number] } },
+      { t: 2, pose: { rightShoulder: [-20, 0, 0] as [number, number, number] } },
+      { t: 3, pose: { rightShoulder: [30, 0, 0] as [number, number, number] } },
+      { t: 4, pose: { rightShoulder: [0, 0, 0] as [number, number, number] } },
+    ],
+  };
+  const spline = compileClip({ ...source, interpolation: "spline" });
+  const slerp = compileClip({ ...source, interpolation: "slerp" });
+  const dt = 1e-3;
+  for (const keyTime of [1, 2, 3]) {
+    const splineLeft = signedXRadPerS(spline, keyTime - dt, keyTime);
+    const splineRight = signedXRadPerS(spline, keyTime, keyTime + dt);
+    const slerpLeft = signedXRadPerS(slerp, keyTime - dt, keyTime);
+    const slerpRight = signedXRadPerS(slerp, keyTime, keyTime + dt);
+    assert.ok(
+      Math.abs(splineLeft - splineRight) < 0.02,
+      `spline velocity jumped at t=${keyTime}: ${splineLeft} -> ${splineRight}`,
+    );
+    assert.ok(
+      Math.abs(slerpLeft - slerpRight) > 0.5,
+      `slerp should show a velocity jump at t=${keyTime}: ${slerpLeft} -> ${slerpRight}`,
+    );
+  }
+});
+
+test("spline velocity stays continuous when key spacing is uneven", () => {
+  const source = {
+    name: "uneven",
+    duration: 3,
+    loop: false,
+    keys: [
+      { t: 0, pose: { rightShoulder: [0, 0, 0] as [number, number, number] } },
+      { t: 0.4, pose: { rightShoulder: [30, 0, 0] as [number, number, number] } },
+      { t: 1.4, pose: { rightShoulder: [-25, 0, 0] as [number, number, number] } },
+      { t: 2.2, pose: { rightShoulder: [45, 0, 0] as [number, number, number] } },
+      { t: 3, pose: { rightShoulder: [0, 0, 0] as [number, number, number] } },
+    ],
+  };
+  const spline = compileClip({ ...source, interpolation: "spline" });
+  const slerp = compileClip({ ...source, interpolation: "slerp" });
+  const dt = 1e-4;
+  for (const keyTime of [0.4, 1.4, 2.2]) {
+    const splineLeft = signedXRadPerS(spline, keyTime - dt, keyTime);
+    const splineRight = signedXRadPerS(spline, keyTime, keyTime + dt);
+    const slerpLeft = signedXRadPerS(slerp, keyTime - dt, keyTime);
+    const slerpRight = signedXRadPerS(slerp, keyTime, keyTime + dt);
+    assert.ok(
+      Math.abs(splineLeft - splineRight) < 0.02,
+      `uneven spline velocity jumped at t=${keyTime}: ${splineLeft} -> ${splineRight}`,
+    );
+    assert.ok(
+      Math.abs(slerpLeft - slerpRight) > 0.1,
+      `uneven slerp should jump at t=${keyTime}: ${slerpLeft} -> ${slerpRight}`,
+    );
+  }
+});
+
+test("spline playback result is independent of update frequency", () => {
+  const r1 = rig(),
+    r2 = rig();
+  const a = new Animator(r1),
+    b = new Animator(r2);
+  a.setInterpolation("spline");
+  b.setInterpolation("spline");
+  a.play("idle");
+  b.play("idle");
+  for (let i = 0; i < 120; i++) a.update(1 / 60);
+  for (let i = 0; i < 20; i++) b.update(0.1);
+  for (const j of JOINTS)
+    assert.ok(r1.joints[j].quaternion.angleTo(r2.joints[j].quaternion) < 1e-7);
+});
+
+test("spline mode plays all action clips with finite unit quaternions", () => {
+  for (const action of ["idle", "aim", "swing"] as const) {
+    const r = rig();
+    const a = new Animator(r);
+    a.setInterpolation("spline");
+    a.play(action);
+    for (let step = 0; step < 200; step++) {
+      a.update(1 / 60);
+      for (const j of JOINTS) {
+        const q = r.joints[j].quaternion;
+        assert.ok(Number.isFinite(q.x + q.y + q.z + q.w));
+        assert.ok(Math.abs(q.length() - 1) < 1e-6);
+      }
+    }
+  }
 });
 
 test("elapsed time determines pose independently of update frequency", () => {

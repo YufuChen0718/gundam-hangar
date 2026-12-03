@@ -30,7 +30,7 @@ Focus moved to methods we implement and evaluate ourselves. T03 (box prototype) 
 |---|---|---|---|---|---|
 | [T13](T13-full-body-rig.md) | Full-body rig + FK + joint limits | M1, M2 | Must | Nov 17 | ⬜ |
 | [T14](T14-custom-lbs-shader.md) | Our own Linear Blend Skinning shader | M3 | Must | Nov 19 | ⬜ |
-| [T15](T15-spline-interpolation.md) | Quaternion spline interpolation | M4 | Must | Nov 24 | ⬜ |
+| [T15](T15-spline-interpolation.md) | Quaternion spline interpolation | M4 | Must | Nov 24 | ✅ |
 | [T16](T16-two-bone-ik.md) | Two-bone analytic IK | M7 | Should | Nov 29 | ⬜ |
 | [T17](T17-milestone.md) | Milestone webpage + video + slides | n/a | Must | **Nov 22** | ⬜ |
 
