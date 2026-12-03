@@ -21,3 +21,10 @@ assets-src/Meshy_AI_Gundam_Guardian_20261118_part-segmentation_split.stl
 # Raw Meshy sources (too large for GitHub)
 assets-src/Meshy_AI_*.blend
 assets-src/Meshy_AI_*.stl
+
+# Recorded demo videos (kept local, uploaded to Drive)
+docs/results/video-raw/
+
+# Office lock files
+.~*
+~$*
