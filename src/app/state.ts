@@ -52,6 +52,10 @@ export interface HangarState {
   footLimited: boolean;
   /** Worst |ankle − planted position| in meters. */
   footError: number;
+  /** Toggle directional shadows (T11 performance comparison). */
+  shadows: boolean;
+  /** Whether the T11 joint-angle CSV recorder is currently capturing frames. */
+  evalRecording: boolean;
 }
 
 export function createStore() {
@@ -89,6 +93,8 @@ export function createStore() {
     footReachable: true,
     footLimited: false,
     footError: 0,
+    shadows: true,
+    evalRecording: false,
   };
   const listeners = new Set<(s: HangarState) => void>();
   return {

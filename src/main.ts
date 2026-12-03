@@ -29,7 +29,6 @@ async function start() {
   store.set({ ready: true });
   document.getElementById("loading")!.hidden = true;
   let last: number | undefined;
-  const samples: number[] = [];
   let statsTime = 0;
   world.renderer.setAnimationLoop((time: number) => {
     const dt = last === undefined ? 0 : Math.max(0, (time - last) / 1000);
@@ -37,23 +36,59 @@ async function start() {
     world.controls.update();
     app.update(dt);
     world.renderer.render(world.scene, world.camera);
-    if (dt > 0 && dt < 1) samples.push(dt * 1000);
-    if (samples.length > 120) samples.shift();
+    app.onFrameRendered(performance.now());
     statsTime += dt;
     if (statsTime > 0.5) {
       statsTime = 0;
-      const avg =
-        samples.reduce((a, b) => a + b, 0) / Math.max(1, samples.length);
+      const snap = app.evalSnapshot();
+      const p = snap.perf;
       document.getElementById("frame-time")!.textContent =
-        samples.length < 30 ? "Sampling…" : `${avg.toFixed(1)} ms`;
+        p.samples < 10 ? "Sampling…" : `${p.medianMs.toFixed(1)} ms`;
       document.getElementById("seam-error")!.textContent =
         `${(app.diagnostics().skinSeamGap * 1000).toFixed(4)} mm`;
       document.getElementById("attachment-error")!.textContent =
         `${(app.diagnostics().attachmentError * 1000).toFixed(4)} mm`;
+
+      // Live T11 Eval tab readouts
+      const setText = (id: string, text: string) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = text;
+      };
+      setText(
+        "eval-median-ms",
+        p.samples < 5 ? "—" : `${p.medianMs.toFixed(2)} ms`,
+      );
+      setText(
+        "eval-p95-ms",
+        p.samples < 5 ? "—" : `${p.p95Ms.toFixed(2)} ms`,
+      );
+      setText("eval-fps", p.samples < 5 ? "—" : `${p.fps.toFixed(1)} FPS`);
+      setText("eval-samples", `${p.samples} / ${p.windowSize}`);
+      setText("eval-draw-calls", String(p.drawCalls));
+      setText("eval-triangles", p.triangles.toLocaleString());
+      setText(
+        "eval-rec-status",
+        snap.recording
+          ? `Recording… ${snap.recordedSamples} frames`
+          : snap.recordedSamples > 0
+            ? `Captured ${snap.recordedSamples} frames`
+            : "Idle",
+      );
+      const dlBtn = document.getElementById(
+        "eval-rec-download",
+      ) as HTMLButtonElement | null;
+      if (dlBtn) dlBtn.disabled = snap.recordedSamples === 0;
+      for (const item of snap.attachmentDetailed) {
+        setText(
+          `eval-attach-${item.id}`,
+          `${item.equipped ? "On" : "Off"} · ${item.positionErrorM.toExponential(2)} m · ${item.angleErrorDeg.toFixed(4)}°`,
+        );
+      }
     }
   });
   document.addEventListener("visibilitychange", () => {
     last = undefined;
+    app.resetFrameTimer();
     if (document.hidden && store.get().playing) app.commands.play();
   });
   Object.assign(window, {
@@ -61,6 +96,7 @@ async function start() {
       commands: app.commands,
       getState: store.get,
       diagnostics: app.diagnostics,
+      evalTools: app.evalTools,
     },
   });
 }

@@ -1,0 +1,264 @@
+{
+  "generatedAt": "2026-12-03T06:31:27.515Z",
+  "machine": {
+    "platform": "darwin 25.6.0 (arm64)",
+    "cpu": "Apple M4 Pro",
+    "browser": "chrome 158.0.8127.89",
+    "gpuVendor": "Google Inc. (Apple)",
+    "gpuRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Pro, Unspecified Version)"
+  },
+  "protocol": {
+    "viewport": {
+      "width": 1600,
+      "height": 900
+    },
+    "headed": true,
+    "warmupMs": 3000,
+    "captureMs": 10000,
+    "runsPerConfig": 2,
+    "camera": "orbit (fixed)",
+    "animation": "idle (looping)"
+  },
+  "configs": [
+    {
+      "id": "sentinel_rigid",
+      "label": "Sentinel · Rigid (default)",
+      "run1": {
+        "run": 1,
+        "samples": 1099,
+        "meanMs": 9.10036396719956,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 10.400000095367432,
+        "minMs": 1.3999998569488525,
+        "maxMs": 62,
+        "fps": 120.48192840301519,
+        "drawCalls": 123,
+        "triangles": 101166,
+        "trackerMedianMs": 8.299999952316284,
+        "trackerP95Ms": 10.5
+      },
+      "run2": {
+        "run": 2,
+        "samples": 1107,
+        "meanMs": 9.037488708220415,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.5,
+        "minMs": 0.8999998569488525,
+        "maxMs": 64.19999980926514,
+        "fps": 120.48192840301519,
+        "drawCalls": 123,
+        "triangles": 101166,
+        "trackerMedianMs": 8.299999952316284,
+        "trackerP95Ms": 9.700000047683716
+      },
+      "medianDiffPct": 0,
+      "p95DiffPct": 9.05,
+      "drawCalls": 123,
+      "triangles": 101166
+    },
+    {
+      "id": "sentinel_lbs",
+      "label": "Sentinel · Smooth LBS",
+      "run1": {
+        "run": 1,
+        "samples": 1098,
+        "meanMs": 9.107559198455949,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.700000047683716,
+        "minMs": 1.0999999046325684,
+        "maxMs": 65.30000019073486,
+        "fps": 120.48192840301519,
+        "drawCalls": 49,
+        "triangles": 89022,
+        "trackerMedianMs": 8.299999952316284,
+        "trackerP95Ms": 9.699999809265137
+      },
+      "run2": {
+        "run": 2,
+        "samples": 1097,
+        "meanMs": 9.121330902374323,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.700000047683716,
+        "minMs": 1.1000001430511475,
+        "maxMs": 66.70000004768372,
+        "fps": 120.48192840301519,
+        "drawCalls": 49,
+        "triangles": 89022,
+        "trackerMedianMs": 8.300000071525574,
+        "trackerP95Ms": 9.599999904632568
+      },
+      "medianDiffPct": 0,
+      "p95DiffPct": 0,
+      "drawCalls": 49,
+      "triangles": 89022
+    },
+    {
+      "id": "sentinel_ik_arm",
+      "label": "Sentinel · Rigid + Arm IK",
+      "run1": {
+        "run": 1,
+        "samples": 1124,
+        "meanMs": 8.898932384426484,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.5,
+        "minMs": 0.7000000476837158,
+        "maxMs": 65.69999980926514,
+        "fps": 120.48192840301519,
+        "drawCalls": 126,
+        "triangles": 101694,
+        "trackerMedianMs": 8.299999952316284,
+        "trackerP95Ms": 9.400000095367432
+      },
+      "run2": {
+        "run": 2,
+        "samples": 1127,
+        "meanMs": 8.87338065656816,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 10,
+        "minMs": 0.8000001907348633,
+        "maxMs": 60.19999980926514,
+        "fps": 120.48192840301519,
+        "drawCalls": 126,
+        "triangles": 101694,
+        "trackerMedianMs": 8.299999952316284,
+        "trackerP95Ms": 9.799999952316284
+      },
+      "medianDiffPct": 0,
+      "p95DiffPct": 5.13,
+      "drawCalls": 126,
+      "triangles": 101694
+    },
+    {
+      "id": "sentinel_ik_arm_leg",
+      "label": "Sentinel · Rigid + Arm & Leg IK",
+      "run1": {
+        "run": 1,
+        "samples": 1107,
+        "meanMs": 9.034507678453192,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.599999904632568,
+        "minMs": 0.7999999523162842,
+        "maxMs": 64,
+        "fps": 120.48192840301519,
+        "drawCalls": 132,
+        "triangles": 102286,
+        "trackerMedianMs": 8.300000190734863,
+        "trackerP95Ms": 9.200000047683716
+      },
+      "run2": {
+        "run": 2,
+        "samples": 1113,
+        "meanMs": 9.016531895862864,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.799999952316284,
+        "minMs": 0.6000001430511475,
+        "maxMs": 65.39999985694885,
+        "fps": 120.48192840301519,
+        "drawCalls": 132,
+        "triangles": 102286,
+        "trackerMedianMs": 8.299999952316284,
+        "trackerP95Ms": 9.600000143051147
+      },
+      "medianDiffPct": 0,
+      "p95DiffPct": 2.06,
+      "drawCalls": 132,
+      "triangles": 102286
+    },
+    {
+      "id": "sentinel_shadows_off",
+      "label": "Sentinel · Rigid (Shadows OFF)",
+      "run1": {
+        "run": 1,
+        "samples": 1121,
+        "meanMs": 8.924799286394009,
+        "medianMs": 8.300000190734863,
+        "p95Ms": 9.599999904632568,
+        "minMs": 0.7000000476837158,
+        "maxMs": 67,
+        "fps": 120.48192494215621,
+        "drawCalls": 63,
+        "triangles": 51543,
+        "trackerMedianMs": 8.300000190734863,
+        "trackerP95Ms": 9.600000143051147
+      },
+      "run2": {
+        "run": 2,
+        "samples": 1101,
+        "meanMs": 9.086103542191022,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.700000047683716,
+        "minMs": 1,
+        "maxMs": 66.79999995231628,
+        "fps": 120.48192840301519,
+        "drawCalls": 63,
+        "triangles": 51543,
+        "trackerMedianMs": 8.300000190734863,
+        "trackerP95Ms": 9.800000190734863
+      },
+      "medianDiffPct": 0,
+      "p95DiffPct": 1.04,
+      "drawCalls": 63,
+      "triangles": 51543
+    },
+    {
+      "id": "legacy_lbs",
+      "label": "Legacy (9.9k tris) · Smooth LBS",
+      "run1": {
+        "run": 1,
+        "samples": 1184,
+        "meanMs": 8.448226351391625,
+        "medianMs": 8.299999952316284,
+        "p95Ms": 9.399999856948853,
+        "minMs": 0.39999985694885254,
+        "maxMs": 33,
+        "fps": 120.48192840301519,
+        "drawCalls": 37,
+        "triangles": 21808,
+        "trackerMedianMs": 8.300000190734863,
+        "trackerP95Ms": 9.200000047683716
+      },
+      "run2": {
+        "run": 2,
+        "samples": 1188,
+        "meanMs": 8.421801346721072,
+        "medianMs": 8.300000190734863,
+        "p95Ms": 9.399999856948853,
+        "minMs": 0.7000000476837158,
+        "maxMs": 34.5,
+        "fps": 120.48192494215621,
+        "drawCalls": 37,
+        "triangles": 21808,
+        "trackerMedianMs": 8.300000190734863,
+        "trackerP95Ms": 9.200000047683716
+      },
+      "medianDiffPct": 0,
+      "p95DiffPct": 0,
+      "drawCalls": 37,
+      "triangles": 21808
+    }
+  ],
+  "transition": {
+    "cut": {
+      "samples": 218,
+      "tSwitchSec": 0.601,
+      "peakRightShoulderAngularVelDegPerSec": 244.38
+    },
+    "blend": {
+      "samples": 223,
+      "tSwitchSec": 0.6009,
+      "peakRightShoulderAngularVelDegPerSec": 32.92
+    }
+  },
+  "attachment": {
+    "checks": 36,
+    "maxPositionErrorM": 4.871083751574258e-16,
+    "maxAngleErrorDeg": 0.0000024148365394514667
+  },
+  "evalDomSample": {
+    "median": "8.30 ms",
+    "drawCalls": "123",
+    "attachRifle": "On · 4.48e-16 m · 0.0000°"
+  },
+  "errors": [],
+  "failedRequests": []
+}

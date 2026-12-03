@@ -14,6 +14,16 @@ import type {
   TransitionMode,
 } from "../animation/clips";
 import { FOOT_IK_CONFIG, JOINT_LIMITS, TEST_POSES } from "../mecha/rigConfig";
+import { DEFAULT_RECORDED_JOINTS } from "../debug/diagnostics";
+
+const EVAL_JOINT_OPTIONS: [JointName, string][] = [
+  ["rightShoulder", "R.Shoulder"],
+  ["rightElbow", "R.Elbow"],
+  ["torso", "Torso"],
+  ["rightKnee", "R.Knee"],
+  ["leftShoulder", "L.Shoulder"],
+  ["rightHip", "R.Hip"],
+];
 
 const JOINT_GROUPS: {
   title: string;
@@ -104,7 +114,7 @@ export function createLayout(root: HTMLElement) {
  <div class="timeline"><button id="play" class="play-button" disabled aria-label="Play full-body animation">▶</button><div class="timeline-body"><div><strong>Full-body motion test</strong><span id="time-label">0.00 / 6.00 s</span></div><input id="timeline" type="range" min="0" max="6" step="0.01" value="0" aria-label="Animation time" disabled/><div class="timeline-ticks"><span>Rest</span><span>Raise</span><span>Hold</span><span>Return</span></div></div><button id="reset-pose" class="text-button" disabled>Reset pose ↺</button></div>
  </section><aside class="inspector"><div class="panel-heading"><div class="eyebrow">CONTROL DECK</div><h2>Model Lab <span>15J</span></h2><p>15-joint hierarchical FK rooted at the pelvis, with a library of test poses.</p></div>
  <div class="model-switch" role="group" aria-label="Model version"><button data-model="sentinel" class="active" disabled>Sentinel (new)</button><button data-model="legacy" disabled>Legacy</button></div>
- <div class="tabs" role="tablist"><button role="tab" aria-selected="true" aria-controls="panel-pose" data-tab="pose" class="active">Pose</button><button role="tab" aria-selected="false" aria-controls="panel-equipment" data-tab="equipment">Equipment</button><button role="tab" aria-selected="false" aria-controls="panel-inspect" data-tab="inspect">Inspect</button></div>
+ <div class="tabs" role="tablist"><button role="tab" aria-selected="true" aria-controls="panel-pose" data-tab="pose" class="active">Pose</button><button role="tab" aria-selected="false" aria-controls="panel-equipment" data-tab="equipment">Equipment</button><button role="tab" aria-selected="false" aria-controls="panel-inspect" data-tab="inspect">Inspect</button><button role="tab" aria-selected="false" aria-controls="panel-eval" data-tab="eval">Eval</button></div>
  <div class="panel-content"><section id="panel-pose" role="tabpanel"><div class="section-caption">ACTIONS <span>idle / aim / swing / squat</span></div><div class="presets"><button data-action="idle" disabled>Idle</button><button data-action="aim" disabled>Aim</button><button data-action="swing" disabled>Swing</button><button data-action="squat" disabled title="Keys the pelvis height; Leg IK keeps the feet planted">Squat</button></div><div class="section-caption">TRANSITION <span>M5 switching mode</span></div><div class="model-switch" style="margin:10px 0 18px" role="group" aria-label="Transition mode"><button data-transition="blend" class="active" disabled>Blend (0.3s)</button><button data-transition="cut" disabled>Cut</button></div><div class="section-caption">INTERPOLATION <span>M4 keyframe curve</span></div><div class="model-switch" style="margin:10px 0 18px" role="group" aria-label="Interpolation mode"><button data-interpolation="slerp" class="active" disabled>Slerp (baseline)</button><button data-interpolation="spline" disabled>Spline (squad)</button></div>
  <div class="section-caption">TWO-BONE IK <span>M7 · right hand reaches a target</span></div><label class="toggle-row"><span>Right-arm IK<small>Drag the orange target in the viewport · cyan = elbow pole</small></span><input id="ik-toggle" type="checkbox" disabled/></label>
  ${IK_AXES.map(
@@ -132,6 +142,35 @@ export function createLayout(root: HTMLElement) {
  <div class="note"><span>Hierarchy &amp; limits</span>The pelvis is the root of the whole body; knees and elbows bend one way only, and both feet stay on the platform when crouching.</div></section>
  <section id="panel-equipment" role="tabpanel" hidden><div class="section-caption">ATTACHMENTS <span>follow the joints</span></div><label class="toggle-row"><span>Right-hand weapon<small>rightHandSocket</small></span><input id="weapon" type="checkbox" checked disabled/></label><label class="toggle-row"><span>Left-arm shield<small>leftForearmSocket</small></span><input id="shield" type="checkbox" checked disabled/></label><div class="note"><span>Attachment check</span>Use the Loadout panel on the left to switch the beam saber, rifle, blade glow and shield.</div></section>
  <section id="panel-inspect" role="tabpanel" hidden><div class="section-caption">SKINNING <span>M3 skinning mode</span></div><div class="model-switch" style="margin:10px 0 18px" role="group" aria-label="Skinning mode"><button data-skinning="rigid" class="active" disabled>Rigid armor (default)</button><button data-skinning="lbs" disabled>Smooth LBS</button><button data-skinning="three" disabled>Three.js</button></div><div class="section-caption">DIAGNOSTICS <span>structure &amp; appearance</span></div><label class="toggle-row"><span>Wireframe<small>Show mesh density</small></span><input id="wireframe" type="checkbox" disabled/></label><label class="toggle-row"><span>Part colors<small>Show the rigid part segmentation</small></span><input id="parts" type="checkbox" disabled/></label><label class="toggle-row"><span>Joint axes<small>All 15 joints and sockets</small></span><input id="joints" type="checkbox" disabled/></label><div class="legend"><span style="--c:#68829e">Pelvis</span><span style="--c:#4f7cac">Torso</span><span style="--c:#e8c547">Head</span><span style="--c:#f2a44d">Upper arm</span><span style="--c:#46c9c1">Forearm</span><span style="--c:#f5d442">Skirt</span><span style="--c:#5c9ead">Thigh</span><span style="--c:#82b366">Shin</span><span style="--c:#d96b6b">Foot</span></div><div class="note"><span>Rigid hard-surface armor</span>The default Rigid armor mode splits the body along natural seams, caps the cuts and adds dark inner-frame joint fillers; skirts follow the hip angle and no triangle stretches. Switch to Smooth LBS to compare.</div></section>
+ <section id="panel-eval" role="tabpanel" hidden>
+   <div class="section-caption">FRAME TIME <span>300-frame rolling window</span></div>
+   <dl class="eval-metrics">
+     <div><dt>Median</dt><dd id="eval-median-ms">—</dd></div>
+     <div><dt>p95</dt><dd id="eval-p95-ms">—</dd></div>
+     <div><dt>FPS</dt><dd id="eval-fps">—</dd></div>
+     <div><dt>Samples</dt><dd id="eval-samples">0 / 300</dd></div>
+     <div><dt>Draw calls</dt><dd id="eval-draw-calls">—</dd></div>
+     <div><dt>Triangles</dt><dd id="eval-triangles">—</dd></div>
+   </dl>
+   <label class="toggle-row"><span>Directional shadows<small>Compare shadow map cost</small></span><input id="eval-shadows-toggle" type="checkbox" checked disabled/></label>
+   <button id="eval-perf-reset" class="reset-pose-btn" disabled>Reset rolling window</button>
+   <div class="section-caption">JOINT-ANGLE RECORDER <span>CSV export</span></div>
+   <div class="eval-joint-grid">${EVAL_JOINT_OPTIONS.map(
+     ([id, label]) =>
+       `<label class="eval-joint-chip"><input type="checkbox" data-eval-joint="${id}"${DEFAULT_RECORDED_JOINTS.includes(id) ? " checked" : ""}/><span>${label}</span></label>`,
+   ).join("")}</div>
+   <div class="eval-btn-row">
+     <button id="eval-rec-toggle" class="reset-pose-btn" disabled>Start recording</button>
+     <button id="eval-rec-download" class="reset-pose-btn" disabled>Download CSV</button>
+   </div>
+   <div class="note"><span>Recorder status</span><b id="eval-rec-status">Idle</b></div>
+   <div class="section-caption">ATTACHMENT ERROR <span>explicit M_joint·M_socket·M_offset</span></div>
+   <dl class="eval-attach-list">
+     <div><dt>Rifle</dt><dd id="eval-attach-rifle">—</dd></div>
+     <div><dt>Beam Saber</dt><dd id="eval-attach-saber">—</dd></div>
+     <div><dt>Shield</dt><dd id="eval-attach-shield">—</dd></div>
+   </dl>
+ </section>
  <div id="original-note" class="note" hidden><span>Original asset</span>This version has no skeleton, so pose and equipment controls are disabled. Switch back to the rigged model to continue.</div><div id="error" class="error" role="alert" hidden></div></div>
  <div class="asset-info"><div class="section-caption">SOURCE ASSET <span>MESHY · 15 JOINTS</span></div><dl><div><dt>Triangles</dt><dd id="asset-triangles">29,999</dd></div><div><dt>Joints</dt><dd>15 (Pelvis Root)</dd></div><div><dt>Shared boundary groups</dt><dd id="asset-boundaries">731</dd></div><div><dt>Attachment error</dt><dd id="attachment-error">—</dd></div><div><dt>Seam error</dt><dd id="seam-error">—</dd></div><div><dt>Frame time</dt><dd id="frame-time">—</dd></div></dl><a id="download-glb" href="./assets/models/gundam-sentinel.glb" download>Download processed GLB <span>↗</span></a></div></aside></main><footer>GUNDAM HANGAR <span>CS184 Final Project · 15-joint full-body rig · M6 socket equipment</span></footer>`;
   return document.querySelector<HTMLElement>("#viewport")!;
@@ -240,6 +279,25 @@ export function bindPanel(store: Store, c: Commands) {
   el<HTMLInputElement>("crouch").oninput = (e) =>
     c.setCrouch(Number((e.target as HTMLInputElement).value));
   el("foot-reset").onclick = c.resetFootPlant;
+  el<HTMLInputElement>("eval-shadows-toggle").onchange = (e) =>
+    c.setShadows((e.target as HTMLInputElement).checked);
+  el("eval-perf-reset").onclick = c.resetPerfWindow;
+  const selectedEvalJoints = (): JointName[] => {
+    const checked = Array.from(
+      document.querySelectorAll<HTMLInputElement>("[data-eval-joint]:checked"),
+    ).map((i) => i.dataset.evalJoint as JointName);
+    return checked.length > 0 ? checked : [...DEFAULT_RECORDED_JOINTS];
+  };
+  document
+    .querySelectorAll<HTMLInputElement>("[data-eval-joint]")
+    .forEach(
+      (cb) => (cb.onchange = () => c.setRecordedJoints(selectedEvalJoints())),
+    );
+  el("eval-rec-toggle").onclick = () => {
+    if (store.get().evalRecording) c.stopRecording();
+    else c.startRecording(selectedEvalJoints());
+  };
+  el("eval-rec-download").onclick = c.downloadRecordingCsv;
   el("play").onclick = c.play;
   el("reset-pose").onclick = c.reset;
   el("reset-pose-panel").onclick = c.reset;
@@ -291,6 +349,13 @@ export function bindPanel(store: Store, c: Commands) {
       ? "Off"
       : `${s.footReachable ? "Feet planted" : "Too deep · legs clamped"}${s.footLimited ? " · hip limit" : ""} · ankle error ${(s.footError * 1000).toFixed(3)} mm`;
     el<HTMLInputElement>("wireframe").disabled = disabled;
+    el<HTMLInputElement>("eval-shadows-toggle").disabled = disabled;
+    el<HTMLInputElement>("eval-shadows-toggle").checked = s.shadows;
+    el<HTMLButtonElement>("eval-perf-reset").disabled = disabled;
+    el<HTMLButtonElement>("eval-rec-toggle").disabled = armDisabled;
+    el<HTMLButtonElement>("eval-rec-toggle").textContent = s.evalRecording
+      ? "Stop recording"
+      : "Start recording";
     el<HTMLInputElement>("saber-blade-toggle").disabled =
       armDisabled || s.mode === "legacy" || s.rightHandItem !== "saber";
     el<HTMLInputElement>("saber-blade-toggle").checked = s.saberBlade;

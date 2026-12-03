@@ -1,0 +1,13 @@
+config_id,label,run,samples,mean_ms,median_ms,p95_ms,min_ms,max_ms,fps,draw_calls,triangles
+sentinel_rigid,Sentinel · Rigid (default),1,1099,9.100,8.300,10.400,1.400,62.000,120.48,123,101166
+sentinel_rigid,Sentinel · Rigid (default),2,1107,9.037,8.300,9.500,0.900,64.200,120.48,123,101166
+sentinel_lbs,Sentinel · Smooth LBS,1,1098,9.108,8.300,9.700,1.100,65.300,120.48,49,89022
+sentinel_lbs,Sentinel · Smooth LBS,2,1097,9.121,8.300,9.700,1.100,66.700,120.48,49,89022
+sentinel_ik_arm,Sentinel · Rigid + Arm IK,1,1124,8.899,8.300,9.500,0.700,65.700,120.48,126,101694
+sentinel_ik_arm,Sentinel · Rigid + Arm IK,2,1127,8.873,8.300,10.000,0.800,60.200,120.48,126,101694
+sentinel_ik_arm_leg,Sentinel · Rigid + Arm & Leg IK,1,1107,9.035,8.300,9.600,0.800,64.000,120.48,132,102286
+sentinel_ik_arm_leg,Sentinel · Rigid + Arm & Leg IK,2,1113,9.017,8.300,9.800,0.600,65.400,120.48,132,102286
+sentinel_shadows_off,Sentinel · Rigid (Shadows OFF),1,1121,8.925,8.300,9.600,0.700,67.000,120.48,63,51543
+sentinel_shadows_off,Sentinel · Rigid (Shadows OFF),2,1101,9.086,8.300,9.700,1.000,66.800,120.48,63,51543
+legacy_lbs,Legacy (9.9k tris) · Smooth LBS,1,1184,8.448,8.300,9.400,0.400,33.000,120.48,37,21808
+legacy_lbs,Legacy (9.9k tris) · Smooth LBS,2,1188,8.422,8.300,9.400,0.700,34.500,120.48,37,21808

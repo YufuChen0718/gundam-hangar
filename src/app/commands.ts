@@ -34,6 +34,11 @@ import type {
 } from "../animation/ikEvaluation";
 import type { createScene } from "../scene/createScene";
 import { IkGizmo } from "../scene/ikGizmo";
+import {
+  computeExplicitAttachmentErrors,
+  FrameMetricsTracker,
+  JointAngleRecorder,
+} from "../debug/diagnostics";
 
 function attachHelpers(r: ArmPreviewRig): AxesHelper[] {
   return [
@@ -80,6 +85,8 @@ export function createCommands(
   gripLocalMap.set(sentinelRig, computeLegacyGripLocal(sentinelRig));
 
   const ikGizmo = new IkGizmo(world.scene);
+  const perfTracker = new FrameMetricsTracker(300);
+  const jointRecorder = new JointAngleRecorder();
   const tmpTarget = new Vector3();
   const tmpPole = new Vector3();
   const tmpShoulder = new Vector3();
@@ -512,6 +519,27 @@ export function createCommands(
       cameraPos: [number, number, number],
       size = 512,
     ) => world.measureSilhouetteHoleView(target, cameraPos, size),
+    setShadows: (enabled: boolean) => {
+      world.setShadows(enabled);
+      store.set({ shadows: enabled });
+    },
+    resetPerfWindow: () => {
+      perfTracker.reset();
+    },
+    setRecordedJoints: (joints: JointName[]) => {
+      jointRecorder.setJoints(joints);
+    },
+    startRecording: (joints?: JointName[]) => {
+      jointRecorder.start(joints, performance.now());
+      store.set({ evalRecording: true });
+    },
+    stopRecording: () => {
+      jointRecorder.stop();
+      store.set({ evalRecording: false });
+    },
+    downloadRecordingCsv: () => {
+      jointRecorder.downloadCsv("gundam-hangar-joint-angles.csv");
+    },
     countVisibleWaistSlivers: (
       mode: "lbs" | "rigid",
       cameraPositions: readonly [number, number, number][],
@@ -666,7 +694,82 @@ export function createCommands(
     };
   }
 
-  return { commands, update, diagnostics, ikGizmo };
+  function onFrameRendered(nowMs: number) {
+    perfTracker.recordFrame(nowMs, world.renderer);
+    if (jointRecorder.isRecording() && store.get().mode !== "original") {
+      jointRecorder.captureFrame(
+        nowMs,
+        rig,
+        animator.action,
+        animator.transitionMode,
+        animator.interpolation,
+      );
+    }
+  }
+
+  function resetFrameTimer() {
+    perfTracker.resetTimestamp();
+  }
+
+  function evalSnapshot() {
+    const attachmentDetailed = computeExplicitAttachmentErrors(
+      rig,
+      equipment.getAttachmentTargetRefs(),
+      gripLocalMap.get(rig),
+    );
+    return {
+      perf: perfTracker.getStats(),
+      attachmentDetailed,
+      recording: jointRecorder.isRecording(),
+      recordedSamples: jointRecorder.sampleCount(),
+      recordedJoints: jointRecorder.getJoints(),
+    };
+  }
+
+  const evalTools = {
+    resetPerfWindow: () => perfTracker.reset(),
+    getPerfStats: () => perfTracker.getStats(),
+    getPerfSamples: () => perfTracker.getSamples(),
+    startRecording: (joints?: JointName[]) => {
+      jointRecorder.start(joints, performance.now());
+      store.set({ evalRecording: true });
+    },
+    stopRecording: () => {
+      jointRecorder.stop();
+      store.set({ evalRecording: false });
+    },
+    getRecordingRows: () => jointRecorder.getRows(),
+    getRecordingCsv: () => jointRecorder.toCsv(),
+    getAttachmentDetailed: () =>
+      computeExplicitAttachmentErrors(
+        rig,
+        equipment.getAttachmentTargetRefs(),
+        gripLocalMap.get(rig),
+      ),
+    getGpuInfo: () => {
+      const gl = world.renderer.getContext();
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      return {
+        renderer: dbg
+          ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
+          : String(gl.getParameter(gl.RENDERER)),
+        vendor: dbg
+          ? String(gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL))
+          : String(gl.getParameter(gl.VENDOR)),
+      };
+    },
+  };
+
+  return {
+    commands,
+    update,
+    diagnostics,
+    ikGizmo,
+    onFrameRendered,
+    resetFrameTimer,
+    evalSnapshot,
+    evalTools,
+  };
 }
 
 export type Commands = ReturnType<typeof createCommands>["commands"];

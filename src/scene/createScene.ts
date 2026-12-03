@@ -116,6 +116,11 @@ export function createScene(container: HTMLElement) {
     camera.position.set(cameraPos[0], cameraPos[1], cameraPos[2]);
     controls.update();
   }
+  function setShadows(enabled: boolean) {
+    light.castShadow = enabled;
+    renderer.shadowMap.enabled = enabled;
+    renderer.shadowMap.needsUpdate = true;
+  }
 
   /**
    * Renders the current scene from an arbitrary camera position into a crisp 512x512
@@ -282,6 +287,7 @@ export function createScene(container: HTMLElement) {
     top,
     zoom,
     focus,
+    setShadows,
     measureSilhouetteHoleView,
   };
 }

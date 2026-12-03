@@ -7,6 +7,7 @@ import type {
 } from "./types";
 import { EQUIPMENT_OFFSETS } from "./rigConfig";
 import { gltfLoader, prepareMeshMaterials } from "./loadMecha";
+import type { AttachmentTargetRef } from "../debug/diagnostics";
 
 interface MountedItem {
   id: EquipmentItemId;
@@ -162,6 +163,28 @@ export class EquipmentManager {
     if (shieldEntry) {
       shieldEntry.offsetNode.visible = this.shieldVisible;
     }
+  }
+
+  getAttachmentTargetRefs(): AttachmentTargetRef[] {
+    const out: AttachmentTargetRef[] = [];
+    for (const id of ["rifle", "saber", "shield"] as const) {
+      const entry = this.mounted.get(id);
+      const spec = EQUIPMENT_OFFSETS[id];
+      const joint = this.rig.joints[spec.joint];
+      const socket = this.rig.sockets[spec.socket];
+      if (!entry || !joint || !socket) continue;
+      const equipped =
+        id === "shield" ? this.shieldVisible : this.rightHandItem === id;
+      out.push({
+        id,
+        equipped,
+        joint,
+        socket,
+        offsetNode: entry.offsetNode,
+        itemRoot: entry.itemRoot,
+      });
+    }
+    return out;
   }
 
   /**
