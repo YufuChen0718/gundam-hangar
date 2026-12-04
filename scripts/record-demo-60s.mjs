@@ -449,11 +449,10 @@ try {
   const [sx, sy, sz] = shoulder;
   const clampY = (y) => Math.min(1.44, y);
 
-  // Smooth chest-level drag arc (~8.2 s total)
-  await smoothDragSlider(page, "#ik-z", sz + 0.34, 200, 1700);
-  await smoothDragSlider(page, "#ik-y", clampY(sy - 0.16), 180, 1700);
-  await smoothDragSlider(page, "#ik-x", sx + 0.05, 180, 2000);
-  await smoothDragSlider(page, "#ik-x", sx - 0.14, 180, 2000);
+  // Smooth chest-level drag arc (~5.5 s total so segment 3 finishes cleanly by 0:35)
+  await smoothDragSlider(page, "#ik-z", sz + 0.34, 180, 1300);
+  await smoothDragSlider(page, "#ik-y", clampY(sy - 0.16), 160, 1300);
+  await smoothDragSlider(page, "#ik-x", sx + 0.05, 160, 1500);
 
   const ikText = await page.locator("#ik-status").textContent();
   assert.match(ikText ?? "", /Reachable.*IK error: 0\.00 mm/);
@@ -462,10 +461,10 @@ try {
     return r ? { x: r.left, y: r.top, w: r.width } : null;
   });
   if (statusBox) {
-    await glideTo(page, statusBox.x + statusBox.w * 0.72, statusBox.y + 8, 300);
+    await glideTo(page, statusBox.x + statusBox.w * 0.72, statusBox.y + 8, 260);
   }
   await waitUntilSec(34.0);
-  await smoothClick(page, "#ik-toggle", 240);
+  await smoothClick(page, "#ik-toggle", 220);
   await waitUntilSec(35.0);
 
   // ── 0:35 – 0:50: Leg IK on, Squat with foot planting, low camera on feet ─
@@ -473,40 +472,47 @@ try {
   await page.evaluate(() => {
     document.getElementById("foot-status")?.scrollIntoView({ block: "center" });
   });
-  await smoothClick(page, "#foot-toggle", 260);
+  await smoothClick(page, "#foot-toggle", 240);
   await smoothCameraTo(
     page,
     [0, 0.96, 0],
     [-2.5, 1.85, 4.4],
     [0.0, 0.35, 0.06],
     [-1.48, 0.42, 1.65],
-    950,
+    850,
   );
   await page.evaluate(() => {
     const p = document.querySelector(".panel-content");
     if (p) p.scrollTop = 0;
   });
-  await smoothClick(page, '[data-action="squat"]', 260);
-  await waitUntilSec(42.5);
+  await smoothClick(page, '[data-action="squat"]', 240);
+  await waitUntilSec(43.0);
 
-  await smoothDragSlider(page, "#crouch", 0.09, 220, 1800);
-  await page.waitForTimeout(1200);
-  await smoothDragSlider(page, "#crouch", 0.0, 180, 1400);
-  await smoothClick(page, "#foot-toggle", 240);
+  await smoothDragSlider(page, "#crouch", 0.09, 200, 1200);
+  await page.waitForTimeout(700);
+  await smoothDragSlider(page, "#crouch", 0.0, 160, 1000);
+  await smoothClick(page, "#foot-toggle", 220);
   await waitUntilSec(50.0);
 
-  // ── 0:50 – 1:00: Open Eval tab, hold on FPS / CPU / GPU numbers ─────────
-  logStep("0:50-1:00 Eval tab");
-  await smoothClick(page, '[data-tab="eval"]', 260);
-  await smoothClick(page, '[data-camera="orbit"]', 260);
-  await smoothClick(page, '[data-right-hand="rifle"]', 260);
-  const evalBox = await page.evaluate(() => {
-    const r = document.getElementById("eval-fps")?.getBoundingClientRect();
-    return r ? { x: r.left, y: r.top, w: r.width } : null;
-  });
-  if (evalBox) {
-    await glideTo(page, evalBox.x + evalBox.w + 18, evalBox.y + 10, 320);
-  }
+  // ── 0:50 – 1:00: Deep crouch knee+waist close-up, toggle Rigid ↔ Smooth LBS ─
+  logStep("0:50-1:00 Deep crouch Rigid <-> Smooth LBS");
+  await smoothClick(page, '[data-pose="deepCrouchAim"]', 220);
+  await smoothCameraTo(
+    page,
+    [0.0, 0.35, 0.06],
+    [-1.48, 0.42, 1.65],
+    [-0.04, 0.72, 0.04],
+    [-1.18, 0.86, 1.72],
+    550,
+  );
+  await smoothClick(page, '[data-tab="inspect"]', 220);
+  await smoothClick(page, '[data-skinning="lbs"]', 200);
+  await waitUntilSec(53.8);
+  await smoothClick(page, '[data-skinning="rigid"]', 200);
+  await waitUntilSec(55.9);
+  await smoothClick(page, '[data-skinning="lbs"]', 200);
+  await waitUntilSec(58.0);
+  await smoothClick(page, '[data-skinning="rigid"]', 200);
   await waitUntilSec(TARGET_DUR_SEC);
   const totalElapsedSec = (Date.now() - t0) / 1000;
   logStep(`Done recording (elapsed ${totalElapsedSec.toFixed(2)}s), encoding MP4`);
@@ -560,9 +566,10 @@ try {
     ["demo60-poster.png", 0.2],
     ["demo60-01-orbit.png", 4.0],
     ["demo60-02-loadout.png", 15.2],
-    ["demo60-03-arm-ik.png", 28.0],
+    ["demo60-03-arm-ik.png", 32.5],
     ["demo60-04-foot-ik.png", 43.0],
-    ["demo60-05-eval.png", 56.0],
+    ["demo60-05-lbs.png", 53.0],
+    ["demo60-05-rigid.png", 55.2],
   ];
   for (const [name, t] of thumbSpecs) {
     runFfmpeg([

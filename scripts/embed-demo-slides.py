@@ -135,17 +135,40 @@ def main() -> None:
         prs = Presentation(str(base_path))
         target_slide = None
         target_idx = -1
+        title_shape = None
         for idx, slide in enumerate(prs.slides, 1):
             for sh in slide.shapes:
-                if sh.has_text_frame and "live demo" in sh.text_frame.text.lower():
+                if not sh.has_text_frame:
+                    continue
+                txt = sh.text_frame.text.strip()
+                low = txt.lower()
+                # Match strictly by slide title text (not slide index or URL text)
+                is_title_box = sh.name.lower() == "title" or sh.top.inches < 1.5
+                if is_title_box and ("live demo" in low or "demo ·" in low):
                     target_slide = slide
                     target_idx = idx
+                    title_shape = sh
                     break
             if target_slide is not None:
                 break
 
         if target_slide is None:
-            raise RuntimeError('Could not find a "Live demo" slide in presentation')
+            raise RuntimeError('Could not find the Demo slide by title text')
+
+        # Rename "Live demo · 1 min" -> "Demo · 1 min" in-place, preserving run formatting
+        renamed = False
+        if title_shape is not None:
+            for para in title_shape.text_frame.paragraphs:
+                for run in para.runs:
+                    if "Live demo" in run.text:
+                        run.text = run.text.replace("Live demo", "Demo")
+                        renamed = True
+                    elif "live demo" in run.text.lower():
+                        run.text = "Demo · 1 min"
+                        renamed = True
+            if not renamed and "live demo" in title_shape.text_frame.text.lower():
+                title_shape.text_frame.text = "Demo · 1 min"
+                renamed = True
 
         # Remove the left static preview picture (keep QR code on the right at x > 7 in)
         removed = 0
@@ -181,9 +204,11 @@ def main() -> None:
             assert media_files, "No .mp4 embedded inside ppt/media/!"
             media_size = zf.getinfo(media_files[0]).file_size
 
+        new_title = title_shape.text_frame.text.strip() if title_shape is not None else ""
         print(
             f"Embedded {video_path.name} ({media_size:,} B) into Slide {target_idx} "
-            f"(replaced {removed} static preview) -> {out_path} ({out_path.stat().st_size:,} B)"
+            f"(title={new_title!r}, replaced {removed} static preview) -> "
+            f"{out_path} ({out_path.stat().st_size:,} B)"
         )
     finally:
         if tmp_cleanup is not None:
