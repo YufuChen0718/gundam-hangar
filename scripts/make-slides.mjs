@@ -60,8 +60,11 @@ function heading(slide, name, value, x, y, w, h, size = 34, color = C.title) {
 }
 
 function bullet(slide, value, x, y, w, h = 40) {
-  text(slide, "Bullet", "•", x, y, 22, h, { color: C.gold });
-  return text(slide, "Body", value, x + 28, y, w - 28, h);
+  const hangingIndent = 28 * 9525; // DrawingML uses EMUs, with 9,525 per CSS pixel.
+  return text(slide, "Body", [{
+    runs: [value], bulletCharacter: "•", marginLeft: hangingIndent, indent: -hangingIndent,
+    paragraphStyle: { bulletCharacter: "•", bulletSizePercent: 110_000 },
+  }], x, y, w, h);
 }
 
 function slide(section, title) {
@@ -194,14 +197,13 @@ function perfPlot(page, data) {
   const w = 503;
   const scale = w / 1.5;
   const series = [
-    ["frame", "Frame", C.gold], ["cpu", "CPU", C.blue], ["gpu", "GPU", C.teal],
+    ["frame", "Frame time", C.gold], ["cpu", "CPU work", C.blue], ["gpu", "GPU time", C.teal],
   ];
   series.forEach(([, label, color], i) => {
-    const left = x + i * 145;
+    const left = x + i * 192;
     rect(page, label + " legend", left, 190, 22, 12, color);
-    text(page, label + " legend label", label, left + 30, 176, 108, 40);
+    text(page, label + " legend label", label, left + 30, 176, 150, 40);
   });
-  text(page, "Frame definitions", "Frame uncapped, CPU and GPU capped", 84, 603, 760, 38);
   for (const tick of [0, 0.5, 1, 1.5]) {
     const left = x + tick * scale;
     rect(page, "Time gridline", left, y, 1, 288, C.grid);
@@ -236,13 +238,13 @@ function backupTable(page, data) {
   ];
   const table = page.tables.add({
     rows: values.length, columns: values[0].length,
-    left: 84, top: 218, width: 1112, height: 315,
+    left: 84, top: 151, width: 1112, height: 280,
     columnWidths: [325, 270, 170, 174, 173], values,
   });
   table.styleOptions = { headerRow: false, firstColumn: false, bandedRows: false };
   table.borders.assign({ style: "solid", fill: C.grid, width: 0.8 });
   values.forEach((row, i) => {
-    table.rows[i].height = 45;
+    table.rows[i].height = 40;
     row.forEach((_, j) => {
       const cell = table.getCell(i, j);
       cell.fill = i === 0 ? "#2D2924" : i % 2 ? C.panel : C.background;
@@ -255,7 +257,7 @@ function backupTable(page, data) {
   });
 }
 
-async function addQR(page) {
+async function addQR(page, x, y, size) {
   const matrix = JSON.parse(execFileSync(python, ["-c", [
     "import json, sys",
     "from reportlab.graphics.barcode.qrencoder import QRCode, QRErrorCorrectLevel",
@@ -272,7 +274,7 @@ async function addQR(page) {
   }));
   const bytes = await sharp(pixels, { raw: { width: n, height: n, channels: 1 } })
     .resize(n * unit, n * unit, { kernel: "nearest" }).png().toBuffer();
-  await picture(page, bytes, "QR code for the live Gundam Hangar demo", 972, 422, 188, 188, "image/png");
+  await picture(page, bytes, "QR code for the live Gundam Hangar demo", x, y, size, size, "image/png");
 }
 
 async function build() {
@@ -303,31 +305,18 @@ async function build() {
   text(page, "Course", "CS184 FALL 2026", 84, 153, 430, 33, { fontSize: "15pt", bold: true, color: C.gold });
   heading(page, "Title", "Gundam", 84, 207, 445, 101, 60);
   heading(page, "Title continued", "Hangar", 84, 296, 445, 101, 60);
-  text(page, "Date", "Dec 7–8", 84, 417, 435, 43, { color: C.text });
+  text(page, "Challenges", "Smaller mesh, rigid armor", 84, 416, 435, 39);
+  text(page, "Challenges continued", "Weapon sockets, natural motion", 84, 458, 458, 39);
   text(page, "Subtitle", "A posable, equippable hard-surface mecha in the browser", 84, 554, 1112, 48,
     { fontSize: "25pt", color: C.title });
   text(page, "Team", "Yufu Chen, Zihan Wang, Junxiang You, Dongyang Dai", 84, 614, 1112, 41);
   notes(page, "Yufu", 30, [
-    "Introduce the team and project.",
-    "Point out the arm following a target in the loop.",
-    "The same model runs live in a browser.",
+    "Introduce the team and the browser hangar. Point out the arm following a target.",
+    "The starting mesh was too heavy and smooth skinning bent the plates.",
+    "We also needed swappable gear and natural motion.",
   ]);
 
-  // 2. Goal and challenges
-  page = slide("GOAL & CHALLENGES", "From a static mesh to a posable robot");
-  await picture(page, orbit, "Sentinel bind-pose orbit", 84, 161, 595, 478);
-  heading(page, "Panel heading", "Pose it, equip it, animate it", 718, 195, 478, 52, 24);
-  bullet(page, "Reduce a heavy mesh for the web", 718, 279, 478);
-  bullet(page, "Keep armor rigid at the joints", 718, 349, 478);
-  bullet(page, "Attach weapons and a shield", 718, 419, 478);
-  text(page, "Body", "and make motion look natural", 746, 459, 450, 41);
-  notes(page, "Yufu", 35, [
-    "Show the bind-pose orbit and describe what the user can control.",
-    "Start with the mesh size and armor deformation problems.",
-    "Then introduce sockets and natural motion.",
-  ]);
-
-  // 3. Asset pipeline
+  // 2. Asset pipeline
   page = slide("ASSET PIPELINE", "Texture baking restores the shield detail");
   await picture(page, before, "Shield texture after decimation, before baking", 84, 164, 540, 328);
   await picture(page, after, "Shield texture after the Cycles bake", 656, 164, 540, 328);
@@ -336,39 +325,34 @@ async function build() {
   heading(page, "Triangle count", "1.86M → 30k tris", 84, 564, 550, 65, 38, C.gold);
   text(page, "Bake steps", "Smart UV + high-to-low Cycles bake", 656, 555, 540, 39);
   text(page, "Baked maps", "Color, normal, metallic/roughness", 656, 599, 540, 39);
-  notes(page, "Yufu", 35, [
+  notes(page, "Yufu", 30, [
     "Sentinel began at 1,859,487 triangles. Decimation before rigging left 29,999.",
     "Decimation smeared the star where UV seams collapsed.",
     "Smart UV rebuilt the atlas. Cycles transferred the high-poly maps.",
     "Source: docs/results/sentinel-evaluation.md and docs/asset-sources.md.",
   ]);
 
-  // 4. Hard-surface rigging
+  // 3. Hard-surface rigging
   page = slide("RIGGING", "Rigid parts keep the armor plates solid");
-  text(page, "Panel heading", "55° knee bend", 84, 161, 540, 40, { bold: true });
-  text(page, "Panel heading", "Strain at max articulation", 656, 161, 540, 40, { bold: true });
-  await picture(page, knee, "LBS knee on the left, rigid knee on the right", 84, 206, 540, 238);
-  await picture(page, strain, "LBS and rigid strain heatmaps on the same color scale", 656, 206, 540, 238);
-  for (const x of [84, 656]) {
-    centered(page, "LBS label", "Smooth LBS", x, 451, 265, 39);
-    centered(page, "Rigid label", "Rigid armor", x + 275, 451, 265, 39);
-  }
-  text(page, "Strain scale low", "0%", 716, 501, 50, 32);
+  centered(page, "LBS label", "Smooth LBS", 84, 146, 542, 37, { bold: true });
+  centered(page, "Rigid label", "Rigid armor", 654, 146, 542, 37, { bold: true });
+  await picture(page, strain, "LBS and rigid strain heatmaps on the same color scale at max articulation",
+    84, 188, 1112, 403);
+  heading(page, "Mean edge strain", "10.4% → ≈0%", 84, 608, 395, 58, 36, C.gold);
+  text(page, "Metric label", "Mean edge strain at", 456, 605, 310, 38);
+  text(page, "Pose label", "max articulation", 456, 642, 310, 38);
+  text(page, "Strain scale low", "0%", 811, 616, 50, 40);
   const scale = ["#3C65B8", "#4EC3B4", "#F4DC60", "#EF543B"];
-  scale.forEach((color, index) => rect(page, "Strain color", 778 + index * 45, 514, 45, 8, color));
-  text(page, "Strain scale high", "≥5% strain", 970, 501, 170, 32);
-  heading(page, "Mean edge strain", "10.4% → ≈0%", 84, 556, 525, 64, 40, C.gold);
-  text(page, "Metric label", "Mean edge strain, LBS → rigid", 84, 621, 548, 38);
-  text(page, "Armor cuts", "Seam cuts, planar knee and waist cuts,", 656, 570, 540, 37);
-  text(page, "Joint fillers", "and inner-frame fillers", 656, 610, 540, 37);
+  scale.forEach((color, index) => rect(page, "Strain color", 869 + index * 43, 632, 43, 9, color));
+  text(page, "Strain scale high", "≥5% strain", 1054, 616, 142, 40);
   notes(page, "Zihan", 35, [
-    "Point to the bend in the LBS knee and the gap filled by the rigid inner frame.",
-    "Cut along armor seams. Use planes at the waist and knees.",
+    "Point to the strain on the LBS waist and thighs. The rigid plates barely stretch.",
+    "Cut along armor seams. Use planes at the waist and knees, with inner-frame fillers.",
     "At max articulation, LBS mean edge strain was 10.36%. Rigid mean was 1.52 × 10⁻⁸ as a ratio.",
     "Source: docs/results/rigid-evaluation.md, section 5.",
   ]);
 
-  // 5. Equipment and animation
+  // 4. Equipment and animation
   page = slide("SOCKETS & ANIMATION", "Weapons follow joints as poses blend");
   await picture(page, equip, "Beam saber in the hand socket and shield on the forearm", 84, 155, 435, 258);
   text(page, "Attachment equation", [["M", "world", " = M", "joint", " · M", "socket", " · M", "offset"]
@@ -378,24 +362,25 @@ async function build() {
   heading(page, "Peak shoulder speed", "239 → 31 °/s", 84, 524, 474, 72, 40, C.gold);
   text(page, "Interpolation", "Squad + 0.3 s smoothstep blend", 84, 611, 490, 41);
   transitionPlot(page, transition);
-  notes(page, "Junxiang", 40, [
+  notes(page, "Junxiang", 35, [
     "Explain the joint, socket and item-local offset. T11 max position delta: 4.871 × 10⁻¹⁶ m.",
     "Squad smooths rotations within a clip. Smoothstep cross-fades across clips.",
     "Within ±0.6 s of the switch, cut peaks at 238.53 °/s and blend at 30.59 °/s.",
     "Sources: docs/results/t11-evaluation.md, sections 3–4, and t15-evaluation.md.",
   ]);
 
-  // 6. IK
+  // 5. IK
   page = slide("TWO-BONE IK", "Foot planting keeps the ankles in place");
   text(page, "Solver", "Law of cosines sets the bend. The pole vector sets the bend plane.", 84, 153, 1112, 42);
   text(page, "Panel heading", "FK crouch", 84, 211, 540, 38, { bold: true });
   text(page, "Panel heading", "IK with foot planting", 656, 211, 540, 38, { bold: true });
   await picture(page, fk, "FK crouch with sliding feet", 84, 253, 540, 295);
   await picture(page, ik, "Crouch with foot planting enabled", 656, 253, 540, 295);
-  heading(page, "Foot slide", "92.8 mm → ≈0 mm", 84, 574, 575, 60, 35, C.gold);
-  text(page, "Foot slide label", "Maximum horizontal foot slide", 84, 635, 565, 36);
-  heading(page, "Max reachable wrist error", "7.6 × 10⁻¹⁶ m", 656, 574, 540, 60, 35, C.gold);
-  text(page, "Wrist error label", "Max wrist error on reachable targets", 656, 635, 550, 36);
+  heading(page, "Foot slide", "92.8 mm → ≈0 mm", 84, 556, 575, 60, 35, C.gold);
+  text(page, "Foot slide label", "Maximum horizontal foot slide", 84, 618, 565, 36);
+  heading(page, "Max reachable wrist error", "7.6 × 10⁻¹⁶ m", 656, 556, 540, 60, 35, C.gold);
+  text(page, "Precision", "(floating-point exact)", 656, 618, 550, 35);
+  text(page, "Wrist error label", "Max wrist error on reachable targets", 656, 654, 550, 35);
   notes(page, "Dongyang", 35, [
     "Use the law of cosines to find the bend and the pole to pick the bend plane.",
     "Arm test: maximum wrist error over 500 reachable targets.",
@@ -403,56 +388,71 @@ async function build() {
     "The deepest tested FK drop exceeded the IK limit. Source: docs/results/t16-evaluation.md.",
   ]);
 
-  // 7. Rendering performance
+  // 6. Rendering performance
   page = slide("PERFORMANCE / T11", "Rigid armor costs more CPU submission time");
   perfPlot(page, perf);
-  heading(page, "Uncapped frame time", "≈1 ms", 901, 184, 294, 68, 44, C.gold);
-  text(page, "Frame context", "Uncapped on M4 Pro", 901, 254, 294, 37);
+  heading(page, "Frame time", "≈1 ms", 901, 184, 294, 68, 44, C.gold);
+  text(page, "Frame context", "Per frame on M4 Pro", 901, 254, 294, 37);
   heading(page, "IK CPU cost", "+0.11 ms", 901, 326, 294, 60, 39, C.gold);
   text(page, "IK context", "Mean CPU with both IKs", 901, 392, 307, 37);
   heading(page, "Draw calls", "123 vs 49", 901, 463, 294, 61, 39, C.gold);
   text(page, "Draw call context", "Rigid vs smooth LBS", 901, 528, 294, 37);
   text(page, "GPU comparison", "Both ≈1.3 ms GPU", 901, 572, 299, 37);
+  text(page, "Frame budget", "All configurations took about 1 ms per frame, well under the 8.3 ms budget at 120 Hz.",
+    84, 608, 1112, 43);
   notes(page, "Zihan", 35, [
-    "M4 Pro, headed Chrome. Uncapped frame medians; capped mean CPU and median hardware GPU.",
+    "M4 Pro, headed Chrome. Uncapped frame medians were 0.85–1.15 ms. CPU means and GPU medians are from capped runs.",
     "Rigid vs LBS: CPU submit means 0.475 vs 0.355 ms. GPU medians 1.307 vs 1.294 ms.",
     "Arm and leg IK add 1.018 − 0.910 = 0.108 ms mean CPU work.",
     "Source: docs/results/t11-evaluation.md, Tables A–B.",
   ]);
 
-  // 8. Limitations and demo
-  page = slide("LIMITATIONS & DEMO", "What we learned");
-  heading(page, "Takeaway", "Where we cut the armor mattered most", 84, 158, 850, 52, 25);
-  bullet(page, "No self-collision. The arm can clip the chest.", 84, 237, 760);
-  text(page, "Shoulder limitation", "Targets outside the shoulder cone are unreachable.", 112, 280, 735, 40);
-  bullet(page, "LBS loses volume at bent or twisted joints.", 84, 345, 760);
-  const headset = bullet(page, "Vision Pro (windowed Safari) pending [CONFIRM]", 84, 408, 760);
-  headset.text.get("[CONFIRM]").color = C.red;
-  await picture(page, hero, "Sentinel aiming a rifle", 861, 150, 335, 256);
-  await addQR(page);
-  heading(page, "Live demo", "Open the live demo", 84, 514, 754, 42, 24, C.gold);
-  const link = text(page, "Live demo URL", demo, 84, 561, 826, 44, { color: C.gold, underline: "sng" });
+  // 7. Live demo
+  page = slide("GUNDAM HANGAR", "Live demo · 1 min");
+  await picture(page, orbit, "Sentinel in the live model viewer", 84, 152, 593, 430);
+  await addQR(page, 786, 178, 374);
+  const link = text(page, "Live demo URL", demo, 84, 608, 1112, 53,
+    { color: C.gold, underline: "sng", fontSize: "26pt" });
   link.text.get(demo).link = { uri: demo, isExternal: true };
   link.text.get(demo).color = C.gold;
-  heading(page, "Closing", "Thank you", 84, 623, 690, 52, 26);
+  notes(page, "Yufu", 60, [
+    "0:00–0:08 | Orbit the Sentinel.",
+    "0:08–0:20 | Equip the rifle, then swap to the beam saber.",
+    "0:20–0:50 | Drag the arm IK target, then play Squat with foot planting.",
+    "0:50–1:00 | Open the Eval tab and point out the FPS.",
+  ]);
+
+  // 8. Limitations and closing
+  page = slide("LIMITATIONS", "What we learned");
+  heading(page, "Takeaway", "Where we cut the armor mattered most", 84, 170, 835, 52, 25);
+  bullet(page, "No self-collision. The arm can clip the chest.", 84, 251, 735);
+  text(page, "Shoulder limitation", "Targets outside the shoulder cone are unreachable.", 112, 294, 704, 40);
+  bullet(page, "LBS loses volume at bent or twisted joints.", 84, 359, 735);
+  const headset = bullet(page, "Vision Pro (windowed Safari) <WE WILL FILL IN>", 84, 426, 735);
+  headset.text.get("<WE WILL FILL IN>").color = C.red;
+  await picture(page, hero, "Sentinel aiming a rifle", 805, 227, 391, 361);
+  heading(page, "Closing", "Thank you", 84, 600, 690, 56, 30);
   notes(page, "Yufu", 35, [
     "Cut placement mattered most for keeping the plates solid.",
     "Mention clipping, shoulder limits, and LBS volume loss.",
-    "Confirm the Vision Pro hardware test before presenting.",
-    "Point to the QR code and thank the audience.",
+    "Give the team's Vision Pro update and thank the audience.",
   ]);
 
   // 9. Backup, outside the timed talk
-  page = slide("Q&A BACKUP", "T11 results and test counts");
-  text(page, "Benchmark note", "M4 Pro, two runs per config. Frame uncapped, CPU and GPU capped. All times in ms.", 84, 153, 1112, 42);
+  page = slide("Q&A BACKUP", "T11 results and 55° knee bend");
   backupTable(page, perf);
-  heading(page, "Unit tests", "38/38", 84, 568, 200, 57, 36, C.gold);
-  text(page, "Unit tests label", "Unit tests", 84, 625, 410, 41);
-  heading(page, "Browser checks", "12/12", 656, 568, 200, 57, 36, C.gold);
-  text(page, "Browser check label", "Browser checks, zero console or HTTP errors", 656, 625, 541, 41);
+  centered(page, "LBS label", "Smooth LBS", 84, 450, 245, 38, { bold: true });
+  centered(page, "Rigid label", "Rigid armor", 338, 450, 245, 38, { bold: true });
+  await picture(page, knee, "55° knee bend, smooth LBS on the left and rigid armor on the right", 84, 488, 499, 207);
+  heading(page, "Unit tests", "38/38", 672, 473, 200, 57, 36, C.gold);
+  text(page, "Unit tests label", "Unit tests", 672, 531, 215, 41);
+  heading(page, "Browser checks", "12/12", 931, 473, 200, 57, 36, C.gold);
+  text(page, "Browser check label", "Browser checks", 931, 531, 265, 41);
+  text(page, "Browser check detail", "Zero console or HTTP errors", 672, 590, 522, 41);
+  text(page, "Benchmark detail", "All table times in ms", 672, 637, 522, 41);
   notes(page, "Zihan", null, [
-    "Use if asked about tails, shadows, or the legacy asset.",
-    "Capped CPU is the mean. GPU and uncapped frame time use medians, with frame p95 shown.",
+    "On the left knee the plate bends. The rigid cut keeps its edge and exposes the inner frame.",
+    "T11 uses M4 Pro and two runs per config. Capped CPU is the mean. GPU and uncapped frame time use medians.",
     "Sources: docs/results/t11-evaluation.md, Table A, and docs/progress.md.",
   ]);
 
@@ -476,7 +476,7 @@ async function finishPackage(draft, showcase) {
   zip.file("ppt/media/showcase.gif", showcase);
 
   // DrawingML baseline offsets give the socket equation editable subscripts.
-  const equationSlide = "ppt/slides/slide5.xml";
+  const equationSlide = "ppt/slides/slide4.xml";
   const slideXml = await zip.file(equationSlide).async("string");
   let subscriptCount = 0;
   const equationRun = /<a:r>(?:(?!<\/a:r>).)*<a:t>(?:world|joint|socket|offset)<\/a:t><\/a:r>/gs;
