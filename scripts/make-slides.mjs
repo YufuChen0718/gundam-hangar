@@ -194,8 +194,9 @@ function outlinedShape(page, name, geometry, x, y, w, h, color, fill = C.panel) 
 function pipelineDiagram(page) {
   text(page, "Offline label", "Offline", 84, 161, 320, 45, { bold: true });
   flowRow(page, [
-    ["Meshy model", C.gray], ["Blender\nDecimate, UV, bake", C.gray], ["GLB asset", C.gray],
+    ["Meshy model", C.gray], ["Blender\nDecimate, UV, bake", C.gold], ["GLB asset", C.gray],
   ], 84, 218, [243, 350, 243], 46, 100);
+  centered(page, "Blender scripts label", "our scripts", 373, 324, 350, 33, { color: C.gold });
   text(page, "Browser label", "Per frame in the browser", 84, 369, 620, 45, { bold: true });
   flowRow(page, [
     ["Animation\nKeyframes\nSquad, blend", C.gold], ["Arm + leg IK", C.gold],
@@ -469,7 +470,7 @@ async function build() {
   page = slide("OVERVIEW", "How it fits together");
   pipelineDiagram(page);
   notes(page, "Yufu", 30, [
-    "Offline, we start with Meshy, then decimate, unwrap and bake in Blender before exporting the GLB.",
+    "Start with Meshy. Our bake_textures.py and prepare_mecha.py scripts run in Blender to produce the GLB.",
     "In the browser, sample the pose, solve target constraints, and propagate the final joint transforms.",
     "FK also provides the initial world transforms the IK solver reads. The arrows show the flow of the final pose.",
     "Our shader uses the joint matrices. Three.js renders the frame.",
@@ -580,22 +581,7 @@ async function build() {
     "Source: docs/results/t11-evaluation.md, Tables A–B.",
   ]);
 
-  // 9. Live demo
-  page = slide("GUNDAM HANGAR", "Live demo · 1 min");
-  await picture(page, orbit, "Sentinel in the live model viewer", 84, 152, 593, 430);
-  await addQR(page, 786, 178, 374);
-  const link = text(page, "Live demo URL", demo, 84, 608, 1112, 53,
-    { color: C.gold, underline: "sng", fontSize: "26pt" });
-  link.text.get(demo).link = { uri: demo, isExternal: true };
-  link.text.get(demo).color = C.gold;
-  notes(page, "Yufu", 60, [
-    "0:00–0:08 | Orbit the Sentinel.",
-    "0:08–0:20 | Equip the rifle, then swap to the beam saber.",
-    "0:20–0:50 | Drag the arm IK target, then play Squat with foot planting.",
-    "0:50–1:00 | Open the Eval tab and point out the FPS.",
-  ]);
-
-  // 10. Problems and fixes
+  // 9. Problems and fixes
   page = slide("ITERATION", "What went wrong (and how we fixed it)");
   const comparisons = [
     ["Blurry star → rebake", before, after, "Smeared shield emblem after decimation", "Rebaked shield emblem"],
@@ -618,7 +604,7 @@ async function build() {
     "Image sources: the milestone shield and waist pairs, and final video 04a for the knee.",
   ]);
 
-  // 11. Limitations and closing
+  // 10. Limitations
   page = slide("LIMITATIONS", "What we learned");
   heading(page, "Takeaway", "Where we cut the armor mattered most", 84, 170, 835, 52, 25);
   bullet(page, "No self-collision. The arm can clip the chest.", 84, 251, 735);
@@ -626,11 +612,26 @@ async function build() {
   bullet(page, "LBS loses volume at bent or twisted joints.", 84, 359, 735);
   bullet(page, "Vision Pro: not tested on device yet (touch-friendly controls ready)", 84, 420, 698, 79);
   await picture(page, hero, "Sentinel aiming a rifle", 805, 227, 391, 361);
-  heading(page, "Closing", "Thank you", 84, 600, 690, 56, 30);
   notes(page, "Yufu", 20, [
     "Cut placement mattered most for keeping the plates solid.",
     "Mention clipping, shoulder limits, and LBS volume loss.",
-    "Touch-friendly controls are ready. We have yet to test on Vision Pro. Thank the audience.",
+    "Touch-friendly controls are ready. We have yet to test on Vision Pro. Hand off to the live demo.",
+  ]);
+
+  // 11. Live demo and closing
+  page = slide("GUNDAM HANGAR", "Live demo · 1 min");
+  await picture(page, orbit, "Sentinel in the live model viewer", 84, 152, 593, 376);
+  await addQR(page, 786, 161, 350);
+  const link = text(page, "Live demo URL", demo, 84, 549, 1112, 53,
+    { color: C.gold, underline: "sng", fontSize: "26pt" });
+  link.text.get(demo).link = { uri: demo, isExternal: true };
+  link.text.get(demo).color = C.gold;
+  heading(page, "Closing", "Thank you", 84, 622, 690, 56, 30);
+  notes(page, "Yufu", 60, [
+    "0:00–0:08 | Orbit the Sentinel.",
+    "0:08–0:20 | Equip the rifle, then swap to the beam saber.",
+    "0:20–0:50 | Drag the arm IK target, then play Squat with foot planting.",
+    "0:50–1:00 | Open the Eval tab, point out the FPS, and thank the audience.",
   ]);
 
   // 12. Backup, outside the timed talk
