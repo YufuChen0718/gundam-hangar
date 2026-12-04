@@ -30,7 +30,7 @@ const temp = await fs.mkdtemp(path.join(os.tmpdir(), "gundam-pptx-"));
 const C = {
   background: "#161B22", panel: "#1E252D", grid: "#414B58",
   title: "#F2F0EA", text: "#D6DDE6", gold: "#E6B36A",
-  blue: "#A0BDF1", teal: "#81C6B3", red: "#FF9582",
+  blue: "#A0BDF1", teal: "#81C6B3", red: "#FF9582", gray: "#87919F",
 };
 const body = "Inter";
 const display = "Space Grotesk";
@@ -64,7 +64,7 @@ function bullet(slide, value, x, y, w, h = 40) {
   return text(slide, "Body", [{
     runs: [value], bulletCharacter: "•", marginLeft: hangingIndent, indent: -hangingIndent,
     paragraphStyle: { bulletCharacter: "•", bulletSizePercent: 110_000 },
-  }], x, y, w, h);
+  }], x, y, w, h, { wrap: "square" });
 }
 
 function slide(section, title) {
@@ -132,23 +132,166 @@ function centered(page, name, value, x, y, w, h, style = {}) {
   return text(page, name, value, x, y, w, h, { alignment: "center", ...style });
 }
 
+function diagramBox(page, label, x, y, w, h, stroke = C.gold) {
+  const box = page.shapes.add({
+    name: label.replaceAll("\n", " "), geometry: "rect",
+    position: frame(x, y, w, h), fill: C.panel,
+    line: { style: "solid", fill: stroke, width: 2 },
+  });
+  box.text = label;
+  box.text.style = {
+    typeface: body, fontSize: "20pt", color: C.title, alignment: "center",
+    verticalAlignment: "middle", insets: 0, wrap: "none",
+  };
+  return box;
+}
+
+function linkBoxes(page, from, to, color, fromSide = "right", toSide = "left", bothWays = false) {
+  const arrowhead = { type: "triangle", width: "med", length: "med" };
+  page.shapes.connect(from, to, {
+    kind: "straight", fromSide, toSide,
+    line: { style: "solid", fill: color, width: 2.5 }, tail: arrowhead,
+    ...(bothWays ? { head: arrowhead } : {}),
+  });
+}
+
+function flowRow(page, cells, x, y, widths, gap, height) {
+  let prior;
+  cells.forEach(([label, stroke], i) => {
+    const box = diagramBox(page, label, x, y, widths[i], height, stroke);
+    if (prior) linkBoxes(page, prior, box, C.gray);
+    prior = box;
+    x += widths[i] + gap;
+  });
+}
+
+function drawnPath(page, name, points, color, options = {}) {
+  const xs = points.map(([x]) => x);
+  const ys = points.map(([, y]) => y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const width = Math.max(1, Math.max(...xs) - left);
+  const height = Math.max(1, Math.max(...ys) - top);
+  const commands = points.map(([x, y], i) => ({
+    [i ? "lineTo" : "moveTo"]: { x: x - left, y: y - top },
+  }));
+  if (options.fill) commands.push({ close: {} });
+  page.shapes.add({
+    name, geometry: "custom", position: frame(left, top, width, height),
+    fill: options.fill || "none",
+    line: { style: options.style || "solid", fill: color, width: options.width || 2.5 },
+    customPaths: [{ width, height, commands }],
+  });
+}
+
+function outlinedShape(page, name, geometry, x, y, w, h, color, fill = C.panel) {
+  return page.shapes.add({
+    name, geometry, position: frame(x, y, w, h), fill,
+    line: { style: "solid", fill: color, width: 2.5 },
+  });
+}
+
+function pipelineDiagram(page) {
+  text(page, "Offline label", "Offline", 84, 161, 320, 45, { bold: true });
+  flowRow(page, [
+    ["Meshy model", C.gray], ["Blender\nDecimate, UV, bake", C.gray], ["GLB asset", C.gray],
+  ], 84, 218, [243, 350, 243], 46, 100);
+  text(page, "Browser label", "Per frame in the browser", 84, 369, 620, 45, { bold: true });
+  flowRow(page, [
+    ["Animation\nKeyframes\nSquad, blend", C.gold], ["Arm + leg IK", C.gold],
+    ["15-joint FK\nhierarchy", C.gold], ["Vertex shader\nRigid / LBS", C.gold],
+    ["Three.js\nrenderer", C.gray],
+  ], 84, 428, [196, 197, 199, 198, 198], 31, 123);
+  outlinedShape(page, "Our code key", "rect", 84, 610, 27, 27, C.gold);
+  text(page, "Our code legend", "Our code", 126, 600, 190, 46);
+  outlinedShape(page, "Tool and asset key", "rect", 340, 610, 27, 27, C.gray);
+  text(page, "Tool and asset legend", "External tools and assets", 382, 600, 405, 46);
+}
+
+function rigSteps(page) {
+  const y = 263;
+  const stroke = C.gold;
+  const x = [585, 796, 1007];
+  for (const left of x) outlinedShape(page, "Rigging step", "rect", left, y, 189, 191, C.grid);
+  // Two plates follow a stepped seam.
+  drawnPath(page, "Upper plate", [[614, 298], [744, 298], [744, 321], [706, 321], [693, 333],
+    [655, 333], [643, 321], [614, 321]], stroke, { fill: C.panel });
+  drawnPath(page, "Lower plate", [[614, 342], [642, 342], [655, 354], [693, 354], [706, 342],
+    [744, 342], [744, 368], [614, 368]], C.gray, { fill: C.panel });
+  // A plane splits the knee plate, giving both sides a clean edge.
+  drawnPath(page, "Knee plate", [[851, 293], [938, 293], [950, 309], [933, 365],
+    [847, 365], [832, 349]], C.gray, { fill: C.panel });
+  drawnPath(page, "Planar cut", [[823, 351], [966, 310]], stroke, { width: 4 });
+  // The inner-frame filler sits in the gap between the plates.
+  outlinedShape(page, "Upper armor section", "rect", 1060, 290, 82, 26, C.gray);
+  outlinedShape(page, "Lower armor section", "rect", 1060, 350, 82, 26, C.gray);
+  outlinedShape(page, "Joint filler", "ellipse", 1074, 308, 54, 50, stroke);
+  centered(page, "Seam step", "Cut along\nseams", x[0], 384, 189, 62);
+  centered(page, "Planar cut step", "Planar cuts\nKnee/waist", x[1], 384, 189, 62);
+  centered(page, "Filler step", "Inner-frame\nfillers", x[2], 384, 189, 62);
+  for (const left of [774, 985]) {
+    drawnPath(page, "Step arrow", [[left + 3, 356], [left + 18, 356], [left + 12, 350],
+      [left + 18, 356], [left + 12, 362]], stroke);
+  }
+}
+
+function socketDiagram(page) {
+  text(page, "Socket diagram label", "Attachment chain", 84, 152, 528, 36, { bold: true });
+  flowRow(page, [["Joint"], ["Socket"], ["Offset"], ["Item"]], 84, 204, [95, 109, 104, 92], 30, 54);
+  text(page, "State diagram label", "Action states", 84, 292, 528, 37, { bold: true });
+  const idle = diagramBox(page, "Idle", 84, 349, 104, 46, C.gray);
+  const aim = diagramBox(page, "Aim", 476, 349, 104, 46, C.gray);
+  const swing = diagramBox(page, "Swing", 84, 496, 104, 46, C.gray);
+  const squat = diagramBox(page, "Squat", 476, 496, 104, 46, C.gray);
+  const blend = diagramBox(page, "0.3 s blend", 252, 423, 160, 46);
+  for (const state of [idle, swing]) linkBoxes(page, state, blend, C.gold, "right", "left", true);
+  for (const state of [aim, squat]) linkBoxes(page, state, blend, C.gold, "left", "right", true);
+  text(page, "Spline note", "Squad between keyframes", 84, 595, 510, 44);
+}
+
+function armTriangle(page) {
+  const s = [129, 374];
+  const e = [308, 232];
+  const w = [472, 363];
+  drawnPath(page, "Upper arm and forearm", [s, e, w], C.gold, { width: 4 });
+  drawnPath(page, "Shoulder-to-target distance", [s, w], C.gray, { style: "dashed" });
+  drawnPath(page, "Pole vector in the bend plane", [[307, 346], [307, 268], [298, 280],
+    [307, 268], [316, 280]], C.teal, { width: 3.0 });
+  drawnPath(page, "Elbow bend arc", [[287, 249], [295, 259], [308, 264],
+    [321, 259], [329, 249]], C.gold, { width: 2 });
+  for (const [name, [x, y]] of [["Shoulder S", s], ["Elbow E", e]]) {
+    outlinedShape(page, name, "ellipse", x - 7, y - 7, 14, 14, C.gold, C.gold);
+  }
+  outlinedShape(page, "Target T", "ellipse", w[0] - 13, w[1] - 13, 26, 26, C.teal, C.background);
+  outlinedShape(page, "Solved wrist W", "ellipse", w[0] - 5, w[1] - 5, 10, 10, C.gold, C.gold);
+  text(page, "Shoulder label", "S  Shoulder", 84, 390, 184, 34);
+  centered(page, "Elbow label", "E  Elbow", 216, 177, 172, 34);
+  text(page, "Wrist label", "W  Wrist", 460, 307, 130, 34);
+  text(page, "Target label", "T  Target", 460, 382, 130, 34);
+  text(page, "Upper arm length", "a", 193, 270, 32, 34, { bold: true });
+  text(page, "Forearm length", "b", 405, 261, 32, 34, { bold: true });
+  text(page, "Target distance label", "d", 319, 378, 32, 34, { bold: true });
+  text(page, "Angle method", "Law of cosines → elbow angle", 84, 444, 490, 38);
+  text(page, "Pole method", "Pole vector → bend plane", 84, 487, 490, 38, { color: C.teal });
+}
+
 function transitionPlot(page, rows) {
-  const x = 642;
-  const y = 248;
-  const w = 542;
-  const h = 255;
+  const x = 680;
+  const y = 351;
+  const w = 498;
+  const h = 179;
   const start = -0.6;
   const end = 0.6;
   const yMax = 250;
   const sx = time => w * (time - start) / (end - start);
   const sy = speed => h * (1 - speed / yMax);
-  text(page, "Plot title", "Shoulder speed (°/s)", 575, 171, 340, 38, { bold: true });
-  rect(page, "Cut legend", 937, 185, 24, 4, C.red);
-  text(page, "Cut legend label", "Cut", 970, 169, 67, 36);
-  rect(page, "Blend legend", 1050, 185, 24, 4, C.blue);
-  text(page, "Blend legend label", "Blend", 1083, 169, 100, 36);
+  text(page, "Plot title", "Shoulder speed (°/s)", 615, 278, 322, 38, { bold: true });
+  rect(page, "Cut legend", 940, 296, 24, 4, C.red);
+  text(page, "Cut legend label", "Cut", 973, 280, 67, 36);
+  rect(page, "Blend legend", 1048, 296, 24, 4, C.blue);
+  text(page, "Blend legend label", "Blend", 1081, 280, 100, 36);
   rect(page, "Blend window (0–0.3 s)", x + sx(0), y, sx(0.3) - sx(0), h, "#292C2B");
-  for (const tick of [0, 50, 100, 150, 200, 250]) {
+  for (const tick of [0, 100, 200, 250]) {
     rect(page, "Speed gridline", x, y + sy(tick), w, 1, C.grid);
     text(page, "Speed tick", String(tick), x - 66, y + sy(tick) - 16, 55, 32, { alignment: "right" });
   }
@@ -161,7 +304,7 @@ function transitionPlot(page, rows) {
   for (const tick of [-0.6, -0.3, 0, 0.3, 0.6]) {
     centered(page, "Time tick", String(tick), x + sx(tick) - 28, y + h + 12, 56, 34);
   }
-  centered(page, "Time axis", "Time from idle → aim switch (s)", x - 5, 562, w, 38);
+  centered(page, "Time axis", "Time from idle → aim switch (s)", x - 5, 582, w, 38);
 }
 
 const config = [
@@ -284,17 +427,23 @@ async function build() {
   if (await has(sourceGif)) await fs.copyFile(sourceGif, gif);
   const showcase = await fs.readFile(gif);
   const poster = await sharp(showcase, { page: 0 }).png().toBuffer();
-  const [orbit, before, after, knee, strain, equip, fk, ik, hero] = await Promise.all([
+  const [orbit, before, after, knee, strain, parts, fk, ik, hero, waistBefore, waistAfter] = await Promise.all([
     jpeg("sentinel-orbit", thumb("02_orbit"), [375, 26, 1170, 973]),
     jpeg("bake-before", milestone("bake-before"), [20, 0, 492, 300]),
     jpeg("bake-after", milestone("bake-after"), [20, 0, 492, 300]),
     jpeg("knee-lbs-rigid", thumb("04a_lbs_vs_rigid_knee"), [0, 125, 1920, 843]),
     jpeg("strain-lbs-rigid", thumb("04c_strain_heatmap"), [96, 183, 1728, 627]),
-    jpeg("equipment", thumb("05_equipment"), [505, 30, 910, 880]),
+    jpeg("sentinel-segmented", path.join(results, "sentinel-parts.png"), [468, 211, 480, 545]),
     jpeg("foot-fk", videoFrame("seg5a-foot-off-fk"), [305, 200, 1170, 623]),
     jpeg("foot-ik", videoFrame("seg5b-foot-on-ik"), [305, 200, 1170, 623]),
     jpeg("hero-aim", thumb("09a_hero_aim"), [390, 0, 1140, 970]),
+    jpeg("waist-before", milestone("waist-before"), [28, 82, 500, 262]),
+    jpeg("waist-after", milestone("waist-after"), [0, 5, 520, 272]),
   ]);
+  const [kneeBefore, kneeAfter] = await Promise.all([0, 800].map(left =>
+    sharp(knee).extract({ left, top: 139, width: 800, height: 462 })
+      .jpeg({ quality: 85, mozjpeg: true }).toBuffer()
+  ));
   const transition = readRows(await fs.readFile(path.join(results, "t11-transition.csv"), "utf8"));
   const summary = JSON.parse(await fs.readFile(path.join(results, "t11-summary.json"), "utf8"));
   const perf = performance(readRows(await fs.readFile(path.join(results, "t11-perf.csv"), "utf8")), summary);
@@ -310,13 +459,23 @@ async function build() {
   text(page, "Subtitle", "A posable, equippable hard-surface mecha in the browser", 84, 554, 1112, 48,
     { fontSize: "25pt", color: C.title });
   text(page, "Team", "Yufu Chen, Zihan Wang, Junxiang You, Dongyang Dai", 84, 614, 1112, 41);
-  notes(page, "Yufu", 30, [
+  notes(page, "Yufu", 20, [
     "Introduce the team and the browser hangar. Point out the arm following a target.",
     "The starting mesh was too heavy and smooth skinning bent the plates.",
     "We also needed swappable gear and natural motion.",
   ]);
 
-  // 2. Asset pipeline
+  // 2. System overview
+  page = slide("OVERVIEW", "How it fits together");
+  pipelineDiagram(page);
+  notes(page, "Yufu", 30, [
+    "Offline, we start with Meshy, then decimate, unwrap and bake in Blender before exporting the GLB.",
+    "In the browser, sample the pose, solve target constraints, and propagate the final joint transforms.",
+    "FK also provides the initial world transforms the IK solver reads. The arrows show the flow of the final pose.",
+    "Our shader uses the joint matrices. Three.js renders the frame.",
+  ]);
+
+  // 3. Asset pipeline
   page = slide("ASSET PIPELINE", "Texture baking restores the shield detail");
   await picture(page, before, "Shield texture after decimation, before baking", 84, 164, 540, 328);
   await picture(page, after, "Shield texture after the Cycles bake", 656, 164, 540, 328);
@@ -325,14 +484,28 @@ async function build() {
   heading(page, "Triangle count", "1.86M → 30k tris", 84, 564, 550, 65, 38, C.gold);
   text(page, "Bake steps", "Smart UV + high-to-low Cycles bake", 656, 555, 540, 39);
   text(page, "Baked maps", "Color, normal, metallic/roughness", 656, 599, 540, 39);
-  notes(page, "Yufu", 30, [
+  notes(page, "Yufu", 25, [
     "Sentinel began at 1,859,487 triangles. Decimation before rigging left 29,999.",
     "Decimation smeared the star where UV seams collapsed.",
     "Smart UV rebuilt the atlas. Cycles transferred the high-poly maps.",
     "Source: docs/results/sentinel-evaluation.md and docs/asset-sources.md.",
   ]);
 
-  // 3. Hard-surface rigging
+  // 4. Rig construction
+  page = slide("RIGGING METHOD", "How we split the armor");
+  await picture(page, parts, "Sentinel with rigid armor pieces colored by joint", 84, 152, 452, 423);
+  centered(page, "Segmentation caption", "Sentinel parts by joint", 84, 579, 452, 39);
+  rigSteps(page);
+  text(page, "Shader equation", "Custom vertex shader: p′ = Σ wₖ Mₖ p (rigid: one weight = 1)",
+    84, 637, 1112, 43, { typeface: display, bold: true, fontSize: "24pt", color: C.title });
+  notes(page, "Zihan", 25, [
+    "The colors show separate armor parts on Sentinel.",
+    "Find concave seams. Use clean planes at the knees and waist.",
+    "Fill gaps with inner-frame geometry. Rigid vertices have one weight of 1.",
+    "Source: docs/results/sentinel-parts.png and rigid-evaluation.md.",
+  ]);
+
+  // 5. Rigging result
   page = slide("RIGGING", "Rigid parts keep the armor plates solid");
   centered(page, "LBS label", "Smooth LBS", 84, 146, 542, 37, { bold: true });
   centered(page, "Rigid label", "Rigid armor", 654, 146, 542, 37, { bold: true });
@@ -345,50 +518,50 @@ async function build() {
   const scale = ["#3C65B8", "#4EC3B4", "#F4DC60", "#EF543B"];
   scale.forEach((color, index) => rect(page, "Strain color", 869 + index * 43, 632, 43, 9, color));
   text(page, "Strain scale high", "≥5% strain", 1054, 616, 142, 40);
-  notes(page, "Zihan", 35, [
+  notes(page, "Zihan", 20, [
     "Point to the strain on the LBS waist and thighs. The rigid plates barely stretch.",
-    "Cut along armor seams. Use planes at the waist and knees, with inner-frame fillers.",
+    "Red marks high edge-length strain. Both panels use the same scale.",
     "At max articulation, LBS mean edge strain was 10.36%. Rigid mean was 1.52 × 10⁻⁸ as a ratio.",
     "Source: docs/results/rigid-evaluation.md, section 5.",
   ]);
 
-  // 4. Equipment and animation
+  // 6. Equipment and animation
   page = slide("SOCKETS & ANIMATION", "Weapons follow joints as poses blend");
-  await picture(page, equip, "Beam saber in the hand socket and shield on the forearm", 84, 155, 435, 258);
+  socketDiagram(page);
   text(page, "Attachment equation", [["M", "world", " = M", "joint", " · M", "socket", " · M", "offset"]
-      .map(run => ({ run }))], 84, 421, 461, 44,
+      .map(run => ({ run }))], 615, 153, 573, 44,
     { typeface: display, bold: true, color: C.title });
-  text(page, "Attachment error", "≤5 × 10⁻¹⁶ m position error", 84, 469, 461, 41);
-  heading(page, "Peak shoulder speed", "239 → 31 °/s", 84, 524, 474, 72, 40, C.gold);
-  text(page, "Interpolation", "Squad + 0.3 s smoothstep blend", 84, 611, 490, 41);
+  text(page, "Attachment error", "≤5 × 10⁻¹⁶ m position error", 615, 208, 573, 43);
   transitionPlot(page, transition);
+  heading(page, "Peak shoulder speed", "239 → 31 °/s", 676, 625, 499, 62, 36, C.gold);
   notes(page, "Junxiang", 35, [
-    "Explain the joint, socket and item-local offset. T11 max position delta: 4.871 × 10⁻¹⁶ m.",
-    "Squad smooths rotations within a clip. Smoothstep cross-fades across clips.",
-    "Within ±0.6 s of the switch, cut peaks at 238.53 °/s and blend at 30.59 °/s.",
-    "Sources: docs/results/t11-evaluation.md, sections 3–4, and t15-evaluation.md.",
+    "A joint carries the socket. Each item has a local offset for grip, orientation and scale.",
+    "On an action change, blend from the current pose over 0.3 s. Squad smooths rotation within a clip.",
+    "Within ±0.6 s of the idle-to-aim switch, peaks were 238.53 and 30.59 °/s.",
+    "T11 max attachment error was 4.871 × 10⁻¹⁶ m. Sources: t11-evaluation.md and t15-evaluation.md.",
   ]);
 
-  // 5. IK
-  page = slide("TWO-BONE IK", "Foot planting keeps the ankles in place");
-  text(page, "Solver", "Law of cosines sets the bend. The pole vector sets the bend plane.", 84, 153, 1112, 42);
-  text(page, "Panel heading", "FK crouch", 84, 211, 540, 38, { bold: true });
-  text(page, "Panel heading", "IK with foot planting", 656, 211, 540, 38, { bold: true });
-  await picture(page, fk, "FK crouch with sliding feet", 84, 253, 540, 295);
-  await picture(page, ik, "Crouch with foot planting enabled", 656, 253, 540, 295);
-  heading(page, "Foot slide", "92.8 mm → ≈0 mm", 84, 556, 575, 60, 35, C.gold);
-  text(page, "Foot slide label", "Maximum horizontal foot slide", 84, 618, 565, 36);
-  heading(page, "Max reachable wrist error", "7.6 × 10⁻¹⁶ m", 656, 556, 540, 60, 35, C.gold);
-  text(page, "Precision", "(floating-point exact)", 656, 618, 550, 35);
-  text(page, "Wrist error label", "Max wrist error on reachable targets", 656, 654, 550, 35);
+  // 7. IK
+  page = slide("TWO-BONE IK", "The same IK solver aims and plants feet");
+  text(page, "Diagram heading", "Arm solve", 84, 146, 480, 37, { bold: true });
+  armTriangle(page);
+  centered(page, "Panel heading", "FK crouch", 585, 211, 297, 38, { bold: true });
+  centered(page, "Panel heading", "IK with foot planting", 899, 211, 297, 38, { bold: true });
+  await picture(page, fk, "FK crouch with sliding feet", 585, 253, 297, 162);
+  await picture(page, ik, "Crouch with foot planting enabled", 899, 253, 297, 162);
+  heading(page, "Foot slide", "92.8 mm → ≈0 mm", 585, 445, 605, 60, 35, C.gold);
+  text(page, "Foot slide label", "Maximum horizontal foot slide", 585, 507, 605, 37);
+  heading(page, "Max reachable wrist error", "7.6 × 10⁻¹⁶ m", 84, 554, 480, 54, 35, C.gold);
+  text(page, "Precision", "(floating-point exact)", 84, 610, 490, 34);
+  text(page, "Wrist error label", "Max wrist error on reachable targets", 84, 648, 520, 36);
   notes(page, "Dongyang", 35, [
-    "Use the law of cosines to find the bend and the pole to pick the bend plane.",
-    "Arm test: maximum wrist error over 500 reachable targets.",
-    "Compare FK slide with planted ankles. IK drift was 2.24 × 10⁻¹⁶ m on reachable drops.",
-    "The deepest tested FK drop exceeded the IK limit. Source: docs/results/t16-evaluation.md.",
+    "Given bone lengths a and b and shoulder-to-target distance d, the law of cosines gives the elbow angle.",
+    "The pole vector selects the bend plane. W sits at T when the target is reachable.",
+    "Hold ankle targets fixed during the crouch. Compare the FK and IK screenshots.",
+    "The wrist maximum is over 500 reachable targets. The deepest FK drop exceeded the IK limit. Source: t16-evaluation.md.",
   ]);
 
-  // 6. Rendering performance
+  // 8. Rendering performance
   page = slide("PERFORMANCE / T11", "Rigid armor costs more CPU submission time");
   perfPlot(page, perf);
   heading(page, "Frame time", "≈1 ms", 901, 184, 294, 68, 44, C.gold);
@@ -400,14 +573,14 @@ async function build() {
   text(page, "GPU comparison", "Both ≈1.3 ms GPU", 901, 572, 299, 37);
   text(page, "Frame budget", "All configurations took about 1 ms per frame, well under the 8.3 ms budget at 120 Hz.",
     84, 608, 1112, 43);
-  notes(page, "Zihan", 35, [
+  notes(page, "Zihan", 25, [
     "M4 Pro, headed Chrome. Uncapped frame medians were 0.85–1.15 ms. CPU means and GPU medians are from capped runs.",
     "Rigid vs LBS: CPU submit means 0.475 vs 0.355 ms. GPU medians 1.307 vs 1.294 ms.",
     "Arm and leg IK add 1.018 − 0.910 = 0.108 ms mean CPU work.",
     "Source: docs/results/t11-evaluation.md, Tables A–B.",
   ]);
 
-  // 7. Live demo
+  // 9. Live demo
   page = slide("GUNDAM HANGAR", "Live demo · 1 min");
   await picture(page, orbit, "Sentinel in the live model viewer", 84, 152, 593, 430);
   await addQR(page, 786, 178, 374);
@@ -422,23 +595,45 @@ async function build() {
     "0:50–1:00 | Open the Eval tab and point out the FPS.",
   ]);
 
-  // 8. Limitations and closing
+  // 10. Problems and fixes
+  page = slide("ITERATION", "What went wrong (and how we fixed it)");
+  const comparisons = [
+    ["Blurry star → rebake", before, after, "Smeared shield emblem after decimation", "Rebaked shield emblem"],
+    ["Rubbery knee → rigid rig", kneeBefore, kneeAfter, "Soft LBS knee plate", "Rigid knee plate with the inner frame visible"],
+    ["Waist tear → cut + filler", waistBefore, waistAfter, "Old waist cut with jagged skirt edge", "Planar waist cut with an internal filler"],
+  ];
+  for (const [i, [caption, first, second, firstAlt, secondAlt]] of comparisons.entries()) {
+    const x = 168 + i * 347;
+    centered(page, "Problem and fix", caption, x, 173, 326, 40, { bold: true });
+    await picture(page, first, firstAlt, x, 221, 326, 190);
+    await picture(page, second, secondAlt, x, 453, 326, 190);
+  }
+  text(page, "Before row", "Before", 84, 295, 85, 42, { bold: true });
+  text(page, "After row", "After", 84, 527, 78, 42, { bold: true, color: C.gold });
+  rect(page, "Before/after divider", 84, 432, 1112, 1, C.grid);
+  notes(page, "Yufu", 35, [
+    "After decimation, the shield star blurred. New UVs and rebaking restored it.",
+    "Smooth LBS bent the kneecap. A rigid plate and inner frame kept its shape.",
+    "The old waist cut crossed the skirt rim. Moving the cut inside the abdomen and adding an overlap and filler cleaned up the seam.",
+    "Image sources: the milestone shield and waist pairs, and final video 04a for the knee.",
+  ]);
+
+  // 11. Limitations and closing
   page = slide("LIMITATIONS", "What we learned");
   heading(page, "Takeaway", "Where we cut the armor mattered most", 84, 170, 835, 52, 25);
   bullet(page, "No self-collision. The arm can clip the chest.", 84, 251, 735);
   text(page, "Shoulder limitation", "Targets outside the shoulder cone are unreachable.", 112, 294, 704, 40);
   bullet(page, "LBS loses volume at bent or twisted joints.", 84, 359, 735);
-  const headset = bullet(page, "Vision Pro (windowed Safari) <WE WILL FILL IN>", 84, 426, 735);
-  headset.text.get("<WE WILL FILL IN>").color = C.red;
+  bullet(page, "Vision Pro: not tested on device yet (touch-friendly controls ready)", 84, 420, 698, 79);
   await picture(page, hero, "Sentinel aiming a rifle", 805, 227, 391, 361);
   heading(page, "Closing", "Thank you", 84, 600, 690, 56, 30);
-  notes(page, "Yufu", 35, [
+  notes(page, "Yufu", 20, [
     "Cut placement mattered most for keeping the plates solid.",
     "Mention clipping, shoulder limits, and LBS volume loss.",
-    "Give the team's Vision Pro update and thank the audience.",
+    "Touch-friendly controls are ready. We have yet to test on Vision Pro. Thank the audience.",
   ]);
 
-  // 9. Backup, outside the timed talk
+  // 12. Backup, outside the timed talk
   page = slide("Q&A BACKUP", "T11 results and 55° knee bend");
   backupTable(page, perf);
   centered(page, "LBS label", "Smooth LBS", 84, 450, 245, 38, { bold: true });
@@ -476,7 +671,7 @@ async function finishPackage(draft, showcase) {
   zip.file("ppt/media/showcase.gif", showcase);
 
   // DrawingML baseline offsets give the socket equation editable subscripts.
-  const equationSlide = "ppt/slides/slide4.xml";
+  const equationSlide = "ppt/slides/slide6.xml";
   const slideXml = await zip.file(equationSlide).async("string");
   let subscriptCount = 0;
   const equationRun = /<a:r>(?:(?!<\/a:r>).)*<a:t>(?:world|joint|socket|offset)<\/a:t><\/a:r>/gs;
