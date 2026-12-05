@@ -169,6 +169,19 @@
     }
   });
 
+  /* Collapsible plot ---------------------------------------------------- */
+  function setupPlotToggles() {
+    document.querySelectorAll("details.plot").forEach(function (details) {
+      var summary = details.querySelector("summary");
+      if (!summary) return;
+      function label() {
+        summary.textContent = details.open ? "Hide plot" : "Show plot";
+      }
+      label();
+      details.addEventListener("toggle", label);
+    });
+  }
+
   /* Display maths ------------------------------------------------------- */
   function typesetMath() {
     if (typeof window.renderMathInElement !== "function") return;
@@ -179,6 +192,12 @@
       ],
       throwOnError: false
     });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", setupPlotToggles);
+  } else {
+    setupPlotToggles();
   }
 
   if (document.readyState === "loading") {

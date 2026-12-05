@@ -230,8 +230,8 @@ figure.narrow figcaption {
 }
 
 .video {
-  max-width: var(--wide);
-  margin: 0.5rem auto 1.2rem;
+  max-width: 640px;
+  margin: 1.4rem auto 1.2rem;
 }
 
 .video-frame {
@@ -376,31 +376,9 @@ figure.diagram {
   max-width: 520px;
 }
 
-/* Code listing --------------------------------------------------------- */
-figure.listing {
-  max-width: 640px;
-}
-
-figure.pairs {
-  max-width: 780px;
-}
-
-figure.listing pre {
-  margin: 0;
-  padding: 13px 15px;
-  border: 1px solid var(--rule);
-  border-radius: 2px;
-  background: #f7f5ef;
-  overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12.4px;
-  line-height: 1.62;
-  tab-size: 2;
-}
-
-figure.listing code {
-  font-size: inherit;
-  white-space: pre;
+/* The waist before/after pair ------------------------------------------- */
+figure.waist-pair {
+  max-width: 620px;
 }
 
 figure.diagram svg {
@@ -419,18 +397,14 @@ figcaption.diagram-cap {
 /* Small pairs figure --------------------------------------------------- */
 .ba {
   display: grid;
-  grid-template-columns: 5.4rem minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 10px;
   align-items: start;
 }
 
-.ba-title {
-  align-self: center;
-  color: var(--muted);
-  font-family: var(--sans);
-  font-size: 12.5px;
-  line-height: 1.35;
-  margin: 0;
+.ba-pair {
+  max-width: 620px;
+  margin-inline: auto;
 }
 
 .ba-cell {
@@ -449,6 +423,34 @@ figcaption.diagram-cap {
   font-family: var(--sans);
   font-size: 11.5px;
   line-height: 1.4;
+}
+
+/* Collapsible plot (screen only) --------------------------------------- */
+.plot {
+  max-width: var(--measure);
+  margin: 1.1rem auto 1rem;
+}
+
+.plot summary {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 12.8px;
+  line-height: 1.6;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.plot summary:hover {
+  color: var(--accent);
+}
+
+.plot summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.plot figure {
+  margin-top: 0.9rem;
 }
 
 /* Tables (booktabs) ---------------------------------------------------- */
@@ -682,23 +684,13 @@ body.has-lightbox {
   }
 
   .ba {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
-  }
-
-  .ba-title {
-    grid-column: 1 / -1;
-    align-self: end;
   }
 
   .compare,
   .compare.wider,
   figure.diagram {
     max-width: 100%;
-  }
-
-  figure.listing pre {
-    font-size: 10.2px;
   }
 
   table {
@@ -735,17 +727,17 @@ body.has-lightbox {
 @media print {
   @page {
     size: letter;
-    margin: 17mm 19mm;
+    margin: 10mm 11mm;
   }
 
   html {
-    font-size: 10pt;
+    font-size: 9.4pt;
   }
 
   body {
     background: #fff;
-    font-size: 10pt;
-    line-height: 1.4;
+    font-size: 9.1pt;
+    line-height: 1.24;
   }
 
   .page {
@@ -763,7 +755,27 @@ body.has-lightbox {
   }
 
   h1 {
-    font-size: 16.5pt;
+    font-size: 15pt;
+    margin-bottom: 3pt;
+  }
+
+  .authors {
+    font-size: 9.6pt;
+    margin-bottom: 1pt;
+  }
+
+  .course {
+    font-size: 7.6pt;
+    margin-bottom: 3pt;
+  }
+
+  .links {
+    font-size: 8.2pt;
+    line-height: 1.5;
+  }
+
+  .masthead {
+    padding-bottom: 6pt;
   }
 
   h2,
@@ -773,37 +785,38 @@ body.has-lightbox {
   }
 
   h2 {
-    margin-block: 14pt 5pt;
-    font-size: 11.6pt;
+    margin-block: 5.5pt 2pt;
+    font-size: 10.8pt;
   }
 
   h3 {
-    margin-block: 10pt 3pt;
-    font-size: 10.2pt;
+    margin-block: 4pt 1pt;
+    font-size: 9.5pt;
   }
 
   p {
-    margin-block: 0 6pt;
+    margin-block: 0 2.5pt;
   }
 
   figure,
   .wide {
     max-width: none;
-    margin: 9pt auto 10pt;
+    margin: 2pt auto 2.5pt;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
+  /* Item 6: no figure wider than 4.2 in; the height cap is what makes four pages. */
   figure img,
   .wide img {
-    max-height: 1.95in;
+    max-height: 1.25in;
     width: auto;
-    max-width: 100%;
+    max-width: 4.2in;
     margin-inline: auto;
   }
 
   figure.diagram svg {
-    max-width: 2.9in;
+    max-width: 2.2in;
     margin-inline: auto;
   }
 
@@ -813,48 +826,40 @@ body.has-lightbox {
     height: auto;
   }
 
-  figure.narrow,
-  figure.small,
-  figure.diagram,
-  figure.listing {
-    max-width: none;
+  /* The parts render is portrait: give it height, not width, in print. */
+  figure.small img {
+    max-height: 1.55in;
   }
 
-  figure.listing pre {
-    font-size: 7.2pt;
-    padding: 7pt 9pt;
+  figure.narrow,
+  figure.small,
+  figure.diagram {
+    max-width: none;
   }
 
   .tabcap {
     max-width: none;
-    margin-block: 8pt 2pt;
-    font-size: 7.8pt;
+    margin-block: 4pt 1pt;
+    font-size: 6.3pt;
     break-after: avoid;
     page-break-after: avoid;
   }
 
   .ph-inline {
-    font-size: 7.8pt;
+    font-size: 6.3pt;
   }
 
-  .teaser img {
-    max-height: 2.1in;
-    width: auto;
-    margin-inline: auto;
-  }
-
-  /* Plots need the width: their tick labels are small in print. */
-  figure.wide img {
+  /* The cut-vs-blend plot reads at 5 in; everything else stops at 4.2 in. */
+  figure.plot-wide img {
+    max-width: 5in;
     max-height: none;
-    max-width: 4.8in;
-    width: 100%;
-    margin-inline: auto;
   }
 
   figcaption,
   .tablenote {
-    font-size: 7.8pt;
-    line-height: 1.35;
+    font-size: 6.3pt;
+    line-height: 1.3;
+    margin-top: 2pt;
     max-width: none;
   }
 
@@ -863,15 +868,16 @@ body.has-lightbox {
     max-width: none;
   }
 
-  .compare-frame {
-    max-width: 4.6in;
-    margin-inline: auto;
+  figure.waist-pair {
+    max-width: 4in;
   }
 
-  /* The slider prints as the two images side by side. */
+  /* Sliders print as the two frames side by side, half width each. */
   .compare-frame {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    max-width: 4in;
+    margin-inline: auto;
     gap: 4pt;
     align-items: start;
     line-height: normal;
@@ -903,13 +909,22 @@ body.has-lightbox {
     display: none;
   }
 
+  .video {
+    max-width: none;
+    margin: 5pt 0 0;
+  }
+
+  .plot {
+    display: none;
+  }
+
   .video-print {
     display: block;
     max-width: none;
-    margin: 4pt 0 0;
+    margin: 3pt 0 0;
     color: #1d1d1f;
     font-family: var(--sans);
-    font-size: 8.2pt;
+    font-size: 6.6pt;
     overflow-wrap: anywhere;
   }
 
@@ -918,10 +933,17 @@ body.has-lightbox {
   }
 
   table {
-    font-size: 8pt;
-    margin-block: 6pt 4pt;
-    break-inside: avoid;
-    page-break-inside: avoid;
+    font-size: 6.3pt;
+    line-height: 1.25;
+    margin-block: 3pt 2pt;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  thead th,
+  tbody td,
+  tbody th {
+    padding: 1.6pt 3.3pt;
   }
 
   thead {
@@ -934,19 +956,25 @@ body.has-lightbox {
   }
 
   .ph {
-    padding: 7pt 9pt;
-    font-size: 7.8pt;
+    padding: 4pt 6pt;
+    font-size: 6.3pt;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
   .eq {
+    margin-block: 3pt 4pt;
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
   .refs {
-    font-size: 8.4pt;
+    font-size: 6.5pt;
+    line-height: 1.3;
+  }
+
+  .refs li {
+    margin-bottom: 1pt;
   }
 
   a {
@@ -955,8 +983,9 @@ body.has-lightbox {
   }
 
   footer {
-    font-size: 8pt;
-    margin-top: 14pt;
+    font-size: 6.5pt;
+    margin-top: 7pt;
+    padding-top: 3pt;
   }
 
   .lightbox {

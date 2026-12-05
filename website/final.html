@@ -31,7 +31,7 @@
     <h1>Gundam Hangar: Rigid Armor, Sockets, and <span class="nb">Two-Bone</span> IK for a Posable Mecha in the Browser</h1>
     <p class="authors">Yufu Chen · Zihan Wang · Junxiang You · Dongyang Dai</p>
     <p class="course">CS184/284A · Fall 2026 · UC Berkeley</p>
-    <p class="links"><a href="./demo/">Live demo</a> · <a href="https://drive.google.com/file/d/186Dow7BI9W1G0PYxHIa9t_lckO7Ye57X/view?usp=sharing">Video</a> (Drive link below) · <a href="final-slides.pdf">Slides</a> (<span class="nb">final-slides.pdf</span>, <a class="nb" href="final-slides.pptx">final-slides.pptx</a>) · <a href="https://github.com/YufuChen0718/gundam-hangar">Code</a> (GitHub repo) · <a href="milestone.html">Milestone</a></p>
+    <p class="links"><a href="./demo/">Live demo</a> · <a href="https://drive.google.com/file/d/186Dow7BI9W1G0PYxHIa9t_lckO7Ye57X/view?usp=sharing">Video</a> · <a href="final-slides.pdf">Slides</a> (<span class="nb">final-slides.pdf</span>, <a class="nb" href="final-slides.pptx">final-slides.pptx</a>) · <a href="https://github.com/YufuChen0718/gundam-hangar">Code</a> (GitHub repo) · <a href="milestone.html">Milestone</a></p>
   </header>
 
   <figure class="teaser wide">
@@ -41,17 +41,17 @@
     <figcaption><span class="fignum">Figure 1.</span> <span class="ph-inline">[Write: one line for the loop — what the clip shows · ~15 words]</span></figcaption>
   </figure>
 
-  <div class="video wide">
+  <h2>1 Abstract</h2>
+
+  <p class="ph">[Write: one paragraph on the problem (a static 1.86M-triangle mecha, no skeleton), what we built (rigid armour rig, our own skinning shader, socket equipment, squad blending, two-bone IK), and the headline results; cite [1], [5], [6] · ~100 words]</p>
+
+  <div class="video">
     <div class="video-frame">
       <iframe src="https://drive.google.com/file/d/186Dow7BI9W1G0PYxHIa9t_lckO7Ye57X/preview" title="Gundam Hangar final video (2:08)" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
     </div>
     <p class="video-link"><a href="https://drive.google.com/file/d/186Dow7BI9W1G0PYxHIa9t_lckO7Ye57X/view?usp=sharing">Final video on Google Drive</a> (2:08)</p>
     <p class="video-print">Video: https://drive.google.com/file/d/186Dow7BI9W1G0PYxHIa9t_lckO7Ye57X/view?usp=sharing</p>
   </div>
-
-  <h2>1 Abstract</h2>
-
-  <p class="ph">[Write: one paragraph on the problem (a static 1.86M-triangle mecha, no skeleton), what we built (rigid armour rig, our own skinning shader, socket equipment, squad blending, two-bone IK), and the headline results; cite [1], [5], [6] · ~100 words]</p>
 
   <h2>2 Technical approach</h2>
 
@@ -90,39 +90,19 @@
 
   <div class="eq">$$ p' = \sum_k w_k \, M_k \, p $$</div>
 
-  <figure class="listing">
-    <pre><code>material.onBeforeCompile = (shader) =&gt; {
-  shader.vertexShader = shader.vertexShader
-    .replace("#include &lt;common&gt;",
-      `#include &lt;common&gt;\n${LBS_PARS_VERTEX}`)
-    .replace("#include &lt;beginnormal_vertex&gt;",
-      `#include &lt;beginnormal_vertex&gt;\n${LBS_NORMAL_VERTEX}`)
-    .replace("#include &lt;begin_vertex&gt;",
-      `#include &lt;begin_vertex&gt;\n${LBS_POSITION_VERTEX}`);
-};</code></pre>
-    <figcaption><span class="fignum">Figure 4.</span> Skinning replaces three chunks in the PBR material three.js already compiled.</figcaption>
-  </figure>
-
   <h3>2.4 Socket equipment</h3>
 
   <p class="ph">[Write: one socket per hand and forearm, fixed offsets per weapon, the world transform recomputed every frame; why a socket chain beats re-parenting · ~90 words]</p>
 
   <div class="eq">$$ M_{\text{world}} = M_{\text{joint}} \, M_{\text{socket}} \, M_{\text{offset}} $$</div>
 
-  <figure class="narrow">
-    <button class="shot" type="button" aria-label="Enlarge the aim pose with the rifle and shield">
-      <img src="final-img/hero-aim.jpg" alt="Sentinel in the aim pose holding the rifle forward, with the shield mounted on the left forearm" width="1140" height="970">
-    </button>
-    <figcaption><span class="fignum">Figure 5.</span> Aim pose with the rifle and shield carried by their sockets.</figcaption>
-  </figure>
-
   <h3>2.5 Animation</h3>
 
   <p class="ph">[Write: keyframe sampling with time-aware tangents, squad control quaternions [5], sign alignment, and the 0.3 s smoothstep cross-fade between actions; what the state machine holds while a clip finishes · ~110 words]</p>
 
   <figure class="diagram">
-    <svg viewBox="0 0 460 110" role="img" aria-labelledby="fig6-title">
-      <title id="fig6-title">Four action states — idle, aim, swing and squat — linked by two-way cross-faded transitions.</title>
+    <svg viewBox="0 0 460 110" role="img" aria-labelledby="fig4-title">
+      <title id="fig4-title">Four action states — idle, aim, swing and squat — linked by two-way cross-faded transitions.</title>
       <defs>
         <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
           <path d="M0 0.6 L7 4 L0 7.4 Z" fill="#6c6a64"></path>
@@ -149,7 +129,7 @@
         <text x="230" y="84">0.3 s smoothstep cross-fade, both directions</text>
       </g>
     </svg>
-    <figcaption class="diagram-cap"><span class="fignum">Figure 6.</span> Action states; every switch cross-fades over 0.3 s with a smoothstep weight.</figcaption>
+    <figcaption class="diagram-cap"><span class="fignum">Figure 4.</span> Action states; every switch cross-fades over 0.3 s with a smoothstep weight.</figcaption>
   </figure>
 
   <h3>2.6 Two-bone analytic IK and foot planting</h3>
@@ -157,8 +137,8 @@
   <p class="ph">[Write: the law of cosines for the elbow or knee angle [6], [7], the pole vector that fixes the bend plane, joint-limit clamping for out-of-reach targets, and foot planting as the same solver with the ankle pinned while the pelvis drops · ~120 words]</p>
 
   <figure class="diagram">
-    <svg viewBox="0 0 460 310" role="img" aria-labelledby="fig7-title">
-      <title id="fig7-title">Two-bone chain from shoulder S through elbow E to wrist W, which reaches the target T; the shoulder-to-target distance is d.</title>
+    <svg viewBox="0 0 460 310" role="img" aria-labelledby="fig5-title">
+      <title id="fig5-title">Two-bone chain from shoulder S through elbow E to wrist W, which reaches the target T; the shoulder-to-target distance is d.</title>
       <defs>
         <marker id="pole-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
           <path d="M0 0.6 L7 4 L0 7.4 Z" fill="#6c6a64"></path>
@@ -190,7 +170,7 @@
         <text x="230" y="296">pole vector → bend plane</text>
       </g>
     </svg>
-    <figcaption class="diagram-cap"><span class="fignum">Figure 7.</span> Chain from shoulder S to wrist W; T is the target and d the reach.</figcaption>
+    <figcaption class="diagram-cap"><span class="fignum">Figure 5.</span> Chain from shoulder S to wrist W; T is the target and d the reach.</figcaption>
   </figure>
 
   <h2>3 Results</h2>
@@ -208,16 +188,16 @@
       <span class="compare-handle" aria-hidden="true"></span>
       <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Reveal the rigid-rig strain heat-map">
     </div>
-    <figcaption><span class="fignum">Figure 8.</span> Edge strain at the extreme pose: smooth LBS (left), rigid rig (right). <span class="hint">Drag the divider.</span></figcaption>
+    <figcaption><span class="fignum">Figure 6.</span> Edge strain at the extreme pose: smooth LBS (left), rigid rig (right). <span class="hint">Drag the divider.</span></figcaption>
   </figure>
 
   <p class="ph">[Write: the 238.5 → 30.6 °/s peak right-shoulder velocity for a cut versus a 0.3 s blend, and what that means for the visible snap; 1–2 sentences]</p>
 
-  <figure class="wide">
+  <figure class="wide plot-wide">
     <button class="shot" type="button" aria-label="Enlarge the cut versus blend plot">
       <img src="final-img/cut-blend.jpg" alt="Two stacked plots: right-shoulder angle over time and its angular velocity, for a cut and for a 0.3 s blend" width="1600" height="975">
     </button>
-    <figcaption><span class="fignum">Figure 9.</span> Right-shoulder angle and angular velocity for a cut and a 0.3 s blend.</figcaption>
+    <figcaption><span class="fignum">Figure 7.</span> Right-shoulder angle and angular velocity for a cut and a 0.3 s blend.</figcaption>
   </figure>
 
   <p class="ph">[Write: the FK crouch slides the ankles 92.8 mm; foot-planting IK holds them to 2.2 × 10⁻¹⁶ m, and the solver reaches 500 random targets with a worst-case wrist error of 7.6 × 10⁻¹⁶ m; 1–2 sentences]</p>
@@ -233,7 +213,7 @@
       <span class="compare-handle" aria-hidden="true"></span>
       <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Reveal the foot-planting crouch">
     </div>
-    <figcaption><span class="fignum">Figure 10.</span> Crouch with FK (left) and with foot-planting IK (right). <span class="hint">Drag the divider.</span></figcaption>
+    <figcaption><span class="fignum">Figure 8.</span> Crouch with FK (left) and with foot-planting IK (right). <span class="hint">Drag the divider.</span></figcaption>
   </figure>
 
   <p class="ph">[Write: the four numeric checks — wrist error, foot slide, FK slide and attachment error — and why float64 machine precision is the expected floor; 1–2 sentences]</p>
@@ -343,48 +323,22 @@
 
   <p class="tablenote">Uncapped frame time, total CPU work and hardware GPU time; capped runs all sit at the 120 Hz vsync limit. Machine: Apple M4 Pro, headed Chrome, Metal GPU [9].</p>
 
-  <figure class="wide">
-    <button class="shot" type="button" aria-label="Enlarge the frame-time breakdown">
-      <img src="final-img/frametime.jpg" alt="Box plot of uncapped frame time for six configurations above stacked bars of per-stage CPU time" width="1600" height="1142">
-    </button>
-    <figcaption><span class="fignum">Figure 11.</span> Uncapped frame time and per-stage CPU cost for the six configurations.</figcaption>
-  </figure>
+  <details class="plot">
+    <summary>Show plot</summary>
+    <figure class="wide">
+      <button class="shot" type="button" aria-label="Enlarge the frame-time breakdown">
+        <img src="final-img/frametime.jpg" alt="Box plot of uncapped frame time for six configurations above stacked bars of per-stage CPU time" width="1600" height="1142">
+      </button>
+      <figcaption><span class="fignum">Figure 9.</span> Uncapped frame time and per-stage CPU cost for the six configurations.</figcaption>
+    </figure>
+  </details>
 
   <h2>4 Problems we ran into</h2>
 
-  <p class="ph">[Write: three failures and their fixes — the smeared texture after decimation (rebake), the rubbery knee (rigid rig), the waist tear (planar cut plus filler); one paragraph, in the order of the panels · ~120 words]</p>
+  <p class="ph">[Write: three failures and their fixes — the smeared texture after decimation (rebake, Figure 2), the rubbery knee under smooth weights (rigid rig, and the knee strain in Figure 6), the waist tear (planar cut plus filler, Figure 10); one paragraph · ~120 words]</p>
 
-  <figure class="pairs">
-    <div class="ba">
-      <p class="ba-title">(a) Texture</p>
-      <div class="ba-cell">
-        <button class="shot" type="button" aria-label="Enlarge the shield star before baking">
-          <img src="final-img/bake-before.jpg" alt="Shield star with a smeared and broken edge after decimation" width="492" height="300">
-        </button>
-        <span class="ba-cap">before</span>
-      </div>
-      <div class="ba-cell">
-        <button class="shot" type="button" aria-label="Enlarge the shield star after baking">
-          <img src="final-img/bake-after.jpg" alt="The same shield star rebaked, with a clean outline" width="492" height="300">
-        </button>
-        <span class="ba-cap">after</span>
-      </div>
-
-      <p class="ba-title">(b) Knee</p>
-      <div class="ba-cell">
-        <button class="shot" type="button" aria-label="Enlarge the knee with smooth weights">
-          <img src="final-img/knee-lbs.jpg" alt="Knee close-up with smooth weights; the armour plate is stretched and rounded" width="800" height="600">
-        </button>
-        <span class="ba-cap">before</span>
-      </div>
-      <div class="ba-cell">
-        <button class="shot" type="button" aria-label="Enlarge the knee with rigid weights">
-          <img src="final-img/knee-rigid.jpg" alt="The same knee with rigid weights; the plate keeps its shape and the cut seam is visible" width="800" height="600">
-        </button>
-        <span class="ba-cap">after</span>
-      </div>
-
-      <p class="ba-title">(c) Waist</p>
+  <figure class="waist-pair">
+    <div class="ba ba-pair">
       <div class="ba-cell">
         <button class="shot" type="button" aria-label="Enlarge the waist before the cut">
           <img src="final-img/waist-before.jpg" alt="Waist seen from the left: a gap opens between the red abdomen and the white skirt" width="500" height="262">
@@ -398,7 +352,7 @@
         <span class="ba-cap">after</span>
       </div>
     </div>
-    <figcaption><span class="fignum">Figure 12.</span> Three failures and their fixes: texture, knee, waist.</figcaption>
+    <figcaption><span class="fignum">Figure 10.</span> Waist before and after the planar cut and the filler.</figcaption>
   </figure>
 
   <h2>5 Limitations and future work</h2>
