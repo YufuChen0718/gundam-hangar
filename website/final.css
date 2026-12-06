@@ -820,6 +820,12 @@ body.has-lightbox {
     margin-inline: auto;
   }
 
+  /* Item: the state diagram needs 4 in in print or its labels smear. */
+  figure.states svg {
+    width: 4in;
+    max-width: 4in;
+  }
+
   .ba-cell img {
     max-height: none;
     width: 100%;
@@ -852,7 +858,7 @@ body.has-lightbox {
   /* The cut-vs-blend plot reads at 5 in; everything else stops at 4.2 in. */
   figure.plot-wide img {
     max-width: 5in;
-    max-height: none;
+    max-height: 3.05in;
   }
 
   figcaption,
@@ -870,6 +876,13 @@ body.has-lightbox {
 
   figure.waist-pair {
     max-width: 4in;
+  }
+
+  figure.waist-pair .ba-cell img {
+    width: auto;
+    max-width: 100%;
+    max-height: 1in;
+    margin-inline: auto;
   }
 
   /* Sliders print as the two frames side by side, half width each. */
@@ -932,9 +945,10 @@ body.has-lightbox {
     display: none;
   }
 
-  table {
-    font-size: 6.3pt;
-    line-height: 1.25;
+  table,
+  table.contrib {
+    font-size: 7.5pt;
+    line-height: 1.28;
     margin-block: 3pt 2pt;
     break-inside: auto;
     page-break-inside: auto;
