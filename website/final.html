@@ -38,12 +38,12 @@
     <button class="shot" type="button" aria-label="Enlarge the showcase clip">
       <img src="final-img/showcase.gif" alt="The Sentinel mecha standing in a dark hangar, its right arm reaching forward as the IK target moves" width="960" height="540">
     </button>
-    <figcaption><span class="fignum">Figure 1.</span> <span class="ph-inline">[Write: one line for the loop — what the clip shows · ~15 words]</span></figcaption>
+    <figcaption><span class="fignum">Figure 1.</span> The right hand tracks a moving target with our two-bone IK while the rest of the body holds its pose.</figcaption>
   </figure>
 
   <h2>1 Abstract</h2>
 
-  <p class="ph">[Write: one paragraph on the problem (a static 1.86M-triangle mecha, no skeleton), what we built (rigid armour rig, our own skinning shader, socket equipment, squad blending, two-bone IK), and the headline results; cite [1], [5], [6] · ~100 words]</p>
+  <p>Gundam Hangar is a browser app where you can pose a Gundam, give it weapons, and animate it. We started from a static AI-generated mesh with 1.86 million triangles and no skeleton. To make it usable, we reduced it to about 30k triangles and baked the lost detail back into textures, split the armor into rigid parts skinned by our own vertex shader [1], attached weapons through sockets, blended actions with squad quaternion splines [5], and added an analytic two-bone IK solver for the arms and legs [6]. The rigid rig keeps armor edge strain near zero (10.4% with smooth skinning), IK stops the feet from sliding, and a full frame takes about 1 ms on an M4 Pro.</p>
 
   <div class="video">
     <div class="video-frame">
@@ -57,7 +57,7 @@
 
   <h3>2.1 Asset pipeline</h3>
 
-  <p class="ph">[Write: from the Meshy [8] source mesh (1,859,487 triangles, one 8K texture) to a 29,999-triangle mesh: decimation, Smart UV Project, and the high-to-low Cycles bake [3], [4] of colour, tangent normal and metal-rough; what the bake recovered and what it cost · ~110 words]</p>
+  <p>The base model came from Meshy [8] as one mesh with 1,859,487 triangles. That is far too heavy for a browser, so we decimated it in Blender to 29,999 triangles. Decimation broke the original UVs, so details like the star on the shield turned into smeared blobs (Figure 2, left). We fixed this by unwrapping the low-poly mesh again with Smart UV Project and baking the color, tangent-space normal, and metallic/roughness maps from the original high-poly mesh with Cycles [3], [4]. The bake brought back the sharp edges and panel lines (Figure 2, right). The cost is that the textures are now tied to this one decimated mesh, so any change to the geometry means baking again.</p>
 
   <figure class="compare">
     <div class="compare-frame">
@@ -75,7 +75,7 @@
 
   <h3>2.2 Rigid hard-surface rig</h3>
 
-  <p class="ph">[Write: seam cuts and the planar knee and waist cuts, the inner-frame fillers that close the gaps, the hip-driven skirt FK; why every armour plate ends up with one bone · ~110 words]</p>
+  <p>Smooth skinning makes hard armor bend like rubber, so we gave every armor plate exactly one bone. We split the mesh in three steps. First, we cut along the concave seams between plates, where a break is hard to see. Second, at the knees and waist the seams were too messy, so we used flat planar cuts and capped the open edges. Third, we added dark inner-frame pieces behind the joints to fill the gaps that open when a joint rotates, like the inner frame of a real model kit. The skirt plates follow the hips with a partial rotation, so they swing out instead of cutting into the thighs. Figure 3 shows the final parts.</p>
 
   <figure class="small">
     <button class="shot" type="button" aria-label="Enlarge the part-colour render">
@@ -86,19 +86,19 @@
 
   <h3>2.3 Custom vertex shader</h3>
 
-  <p class="ph">[Write: LBS implemented in onBeforeCompile [1], [2] injected into the asset's own PBR material, a 24-bone palette, and the rigid case as a single weight of 1; what we kept from Three.js and what we replaced · ~90 words]</p>
+  <p>Instead of using the built-in SkinnedMesh in Three.js, we wrote the skinning ourselves. We inject a few lines into the asset's own PBR material with onBeforeCompile [1], [2], so we keep the Three.js lighting and textures but replace how vertices and normals move. Every frame the CPU uploads one matrix per bone, and the vertex shader computes the sum below. The rigid rig is just the special case where each vertex has a single weight of 1, so the same shader runs both modes and we can switch between them live.</p>
 
   <div class="eq">$$ p' = \sum_k w_k \, M_k \, p $$</div>
 
   <h3>2.4 Socket equipment</h3>
 
-  <p class="ph">[Write: one socket per hand and forearm, fixed offsets per weapon, the world transform recomputed every frame; why a socket chain beats re-parenting · ~90 words]</p>
+  <p>Weapons and the shield attach through sockets: an empty transform on the hand or forearm joint, plus a fixed offset per item for the grip. Every frame, the item's world matrix is the product of the joint, socket, and offset matrices. We chose this over re-parenting the mesh under the bone because one socket can hold any item, swapping a weapon only changes the offset, and we can check the attachment directly by recomputing the product and comparing it to the scene graph (Table 1).</p>
 
   <div class="eq">$$ M_{\text{world}} = M_{\text{joint}} \, M_{\text{socket}} \, M_{\text{offset}} $$</div>
 
   <h3>2.5 Animation</h3>
 
-  <p class="ph">[Write: keyframe sampling with time-aware tangents, squad control quaternions [5], sign alignment, and the 0.3 s smoothstep cross-fade between actions; what the state machine holds while a clip finishes · ~110 words]</p>
+  <p>Each action (idle, aim, swing, squat) is a clip of keyframed joint rotations. Plain slerp between keyframes looks fine inside each segment, but the angular speed jumps at every keyframe. We use squad instead [5]: it builds extra control quaternions from the neighboring keyframes so the rotation stays smooth across them. Before interpolating, we flip any quaternion whose dot product with the previous one is negative, so a joint never turns the long way around. When the user switches actions, we do not cut to the new clip. We keep sampling both clips and cross-fade between them over 0.3 s with a smoothstep weight (Figure 4).</p>
 
   <figure class="diagram states">
     <svg viewBox="0 0 460 110" role="img" aria-labelledby="fig4-title">
@@ -134,7 +134,7 @@
 
   <h3>2.6 Two-bone analytic IK and foot planting</h3>
 
-  <p class="ph">[Write: the law of cosines for the elbow or knee angle [6], [7], the pole vector that fixes the bend plane, joint-limit clamping for out-of-reach targets, and foot planting as the same solver with the ankle pinned while the pelvis drops · ~120 words]</p>
+  <p>For IK we treat the arm as two bones of fixed length a and b, from the shoulder S through the elbow E to the wrist W (Figure 5). Given the distance d from S to the target T, the law of cosines gives the elbow angle directly [6], [7], with no iteration. The two bones then lie in a plane, and a pole vector picks that plane so the elbow always bends the natural way. If the target is farther than a + b, we clamp d, so the arm straightens and points at the target instead of flipping. We reuse the same solver for the legs: during a crouch we pin each ankle to the floor and solve the hip and knee while the pelvis drops, which is how foot planting works.</p>
 
   <figure class="diagram">
     <svg viewBox="0 0 460 310" role="img" aria-labelledby="fig5-title">
@@ -175,7 +175,7 @@
 
   <h2>3 Results</h2>
 
-  <p class="ph">[Write: mean edge strain for smooth LBS and for the rigid rig (10.4% vs ≈0) and where the strain sits; 1–2 sentences]</p>
+  <p>With smooth LBS, the edges in the thighs and waist stretch by 10.4% on average at the extreme pose, which is the rubbery look we saw. With the rigid rig the strain is essentially zero, because each plate moves with only one bone.</p>
 
   <figure class="compare">
     <div class="compare-frame">
@@ -191,7 +191,7 @@
     <figcaption><span class="fignum">Figure 6.</span> Edge strain at the extreme pose: smooth LBS (left), rigid rig (right). <span class="hint">Drag the divider.</span></figcaption>
   </figure>
 
-  <p class="ph">[Write: the 238.5 → 30.6 °/s peak right-shoulder velocity for a cut versus a 0.3 s blend, and what that means for the visible snap; 1–2 sentences]</p>
+  <p>A hard cut from idle to aim makes the right shoulder jump at a peak of 238.5 °/s for a single frame, which shows up as a visible snap. With the 0.3 s blend the peak drops to 30.6 °/s and the motion looks continuous.</p>
 
   <figure class="wide plot-wide">
     <button class="shot" type="button" aria-label="Enlarge the cut versus blend plot">
@@ -200,7 +200,7 @@
     <figcaption><span class="fignum">Figure 7.</span> Right-shoulder angle and angular velocity for a cut and a 0.3 s blend.</figcaption>
   </figure>
 
-  <p class="ph">[Write: the FK crouch slides the ankles 92.8 mm; foot-planting IK holds them to 2.2 × 10⁻¹⁶ m, and the solver reaches 500 random targets with a worst-case wrist error of 7.6 × 10⁻¹⁶ m; 1–2 sentences]</p>
+  <p>In an FK crouch the ankles slide 92.8 mm across the floor. With foot planting on they stay put to within 2.2 × 10⁻¹⁶ m, and the arm solver reaches 500 random targets with a worst-case wrist error of 7.6 × 10⁻¹⁶ m.</p>
 
   <figure class="compare wider">
     <div class="compare-frame">
@@ -216,7 +216,7 @@
     <figcaption><span class="fignum">Figure 8.</span> Crouch with FK (left) and with foot-planting IK (right). <span class="hint">Drag the divider.</span></figcaption>
   </figure>
 
-  <p class="ph">[Write: the four numeric checks — wrist error, foot slide, FK slide and attachment error — and why float64 machine precision is the expected floor; 1–2 sentences]</p>
+  <p>All of the IK and attachment errors are around 10⁻¹⁶ m, which is the rounding floor of 64-bit floats, so what is left comes from floating point and not from the method. The only large number is the FK slide, which is exactly the problem foot planting fixes.</p>
 
   <p class="tabcap"><span class="fignum">Table 1.</span> Solver and attachment errors over the test poses. Values are maxima.</p>
 
@@ -259,7 +259,7 @@
   </table>
   </div>
 
-  <p class="ph">[Write: what the six configurations show — draw calls and shadows dominate, IK costs about 0.11 ms, and everything stays inside a 120 Hz frame; 1–2 sentences]</p>
+  <p>Every configuration takes about 1 ms per frame, far inside the 8.3 ms budget for 120 Hz. Turning off shadows saves the most, the rigid rig's 123 draw calls (vs. 49 for smooth LBS) cost a little extra CPU submit time, and both IKs together add only about 0.11 ms.</p>
 
   <p class="tabcap"><span class="fignum">Table 2.</span> Rendering performance, 1600×900, idle clip, two runs per configuration [9].</p>
 
@@ -335,7 +335,7 @@
 
   <h2>4 Problems we ran into</h2>
 
-  <p class="ph">[Write: three failures and their fixes — the smeared texture after decimation (rebake, Figure 2), the rubbery knee under smooth weights (rigid rig, and the knee strain in Figure 6), the waist tear (planar cut plus filler, Figure 10); one paragraph · ~120 words]</p>
+  <p>Most of our time went into fixing things that broke. First, decimation smeared the texture, most visibly the star on the shield; rebuilding the UVs and baking again from the high-poly mesh fixed it (Figure 2). Second, our first rig used smooth weights, and the kneecap bent like rubber whenever the knee flexed. That is what pushed us to the rigid rig, and the strain map in Figure 6 shows the difference. Third, our first waist cut ran through the skirt armor, so twisting the torso tore a visible gap (Figure 10, left). We moved the cut up into the abdomen, let the plates overlap slightly, and added a filler piece behind the seam (Figure 10, right).</p>
 
   <figure class="waist-pair">
     <div class="ba ba-pair">
@@ -357,7 +357,7 @@
 
   <h2>5 Limitations and future work</h2>
 
-  <p class="ph">[Write: no self-collision, the shoulder-cone reach limit, the volume loss that remains on the smooth-LBS path, and that the Vision Pro build has not been run on device · ~80 words]</p>
+  <p>There is no self-collision, so in some poses the arm can pass through the chest. The arm IK cannot reach targets outside the shoulder's range; it just points toward them. Smooth LBS is still available as a mode and still loses volume at bent or twisted joints. Finally, we built touch-friendly controls for Apple Vision Pro, but we have not tested the app on a real device yet. Self-collision and a device test are the next steps.</p>
 
   <h2>6 References</h2>
 
