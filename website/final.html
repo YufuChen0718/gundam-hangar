@@ -31,7 +31,8 @@
     <h1>Gundam Hangar: Rigid Armor, Sockets, and <span class="nb">Two-Bone</span> IK for a Posable Mecha in the Browser</h1>
     <p class="authors">Yufu Chen · Zihan Wang · Junxiang You · Dongyang Dai</p>
     <p class="course">CS184/284A · Fall 2026 · UC Berkeley</p>
-    <p class="links"><a href="./demo/">Live demo</a> · <a href="https://drive.google.com/file/d/186Dow7BI9W1G0PYxHIa9t_lckO7Ye57X/view?usp=sharing">Video</a> · <a href="final-slides.pdf">Slides</a> (<span class="nb">final-slides.pdf</span>, <a class="nb" href="final-slides.pptx">final-slides.pptx</a>) · <a href="https://github.com/YufuChen0718/gundam-hangar">Code</a> (GitHub repo) · <a href="milestone.html">Milestone</a></p>
+    <p class="links"><a href="https://yufuchen0718.github.io/gundam-hangar/final.html">Report webpage</a> · <a href="https://yufuchen0718.github.io/gundam-hangar/demo/">Live demo</a> · <a href="https://drive.google.com/file/d/186Dow7BI9W1G0PYxHIa9t_lckO7Ye57X/view?usp=sharing">Video</a> · <a href="https://yufuchen0718.github.io/gundam-hangar/final-slides.pdf">Slides</a> (<a class="nb" href="https://yufuchen0718.github.io/gundam-hangar/final-slides.pdf">PDF</a>, <a class="nb" href="https://yufuchen0718.github.io/gundam-hangar/final-slides.pptx">PPTX</a>) · <a href="https://github.com/YufuChen0718/gundam-hangar">Code</a> (GitHub repo) · <a href="https://yufuchen0718.github.io/gundam-hangar/milestone.html">Milestone</a></p>
+    <p class="links">Webpage: <a href="https://yufuchen0718.github.io/gundam-hangar/final.html">https://yufuchen0718.github.io/gundam-hangar/final.html</a></p>
   </header>
 
   <figure class="teaser wide">
@@ -54,6 +55,8 @@
   </div>
 
   <h2>2 Technical approach</h2>
+
+  <p><strong>Starting point.</strong> We did not use any course starter code. We started from an empty Vite + TypeScript project, used Three.js only to load the GLB and render the frame, and used a static Meshy model [8] as the input mesh. Everything described below (the bake scripts, the rigid rig, the skinning shader, sockets, keyframe interpolation, the state machine, IK, and the evaluation tools) is code we wrote. Compared with the references, we added a rigid mode to standard LBS, reused the two-bone IK of [6] for foot planting, and applied squad [5] to joint rotations inside a blended action state machine.</p>
 
   <h3>2.1 Asset pipeline</h3>
 
@@ -354,6 +357,8 @@
     </div>
     <figcaption><span class="fignum">Figure 10.</span> Waist before and after the planar cut and the filler.</figcaption>
   </figure>
+
+  <p><strong>Lessons learned.</strong> For hard-surface models, where you cut the mesh mattered more than the skinning math. Measuring things early, like edge strain and foot slide, caught problems we could not see by eye in a single screenshot. Finally, keeping all per-frame work in one render loop made it easy to time each stage and showed that IK and skinning were cheap compared to drawing.</p>
 
   <h2>5 Limitations and future work</h2>
 
